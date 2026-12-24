@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta name="lotus-fixture-url" content="https://x.com/search?q=quotes"><title>Search / X</title></head>
+<body>
+<!-- No post of this page gets a button: signed out, X gets buttons only on a post's own page (its main post). The cases below are kept as regression pages. -->
+<!-- Written by hand after X's signed-out timeline markup: posts whose own date link is missing, holding a
+     quoted post in a plain box (not a div[role=link]) with its author's row and date link. The only post link
+     of the article is then the quoted post's: no button (the button would vote on the quoted post). No saved
+     page of x.com has these cases. -->
+<main><div>
+ <article>
+  <!-- 1. The quoted post is another author's. -->
+  <div><a href="/alice"><img></a>
+   <div>
+    <div><a href="/alice"><span>Alice</span></a><a href="/alice"><span>@alice</span></a></div>
+    <div lang="en"><span>Look at this.</span></div>
+    <div><div><a href="/mallory"><img></a><a href="/mallory"><span>Mallory</span></a><span><a href="/mallory/status/1860000000000000096">Sep 1</a></span></div><div lang="en"><span>quoted</span></div></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 2. The quoted post is the same author's (an older post). -->
+  <div><a href="/alice"><img></a>
+   <div>
+    <div><a href="/alice"><span>Alice</span></a><a href="/alice"><span>@alice</span></a></div>
+    <div lang="en"><span>As I said.</span></div>
+    <div><div><a href="/alice"><span>Alice</span></a><a href="/alice"><span>@alice</span></a><span><a href="/alice/status/1860000000000000095">Aug 30</a></span></div><div lang="en"><span>an older post</span></div></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 3. A plain post with its date link next to the author: a button. -->
+  <div><a href="/alice"><img></a>
+   <div>
+    <div><a href="/alice"><span>Alice</span></a><a href="/alice"><span>@alice</span></a><span><a href="/alice/status/1870000000000000014">Sep 19</a></span></div>
+    <div lang="en"><span>A plain post.</span></div>
+   </div></div>
+ </article>
+</div></main>
+
+</body></html>

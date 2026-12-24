@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta name="lotus-fixture-url" content="https://x.com/Alice_Lotus/status/1860000000000000001"><title>Alice on X</title></head>
+<body>
+<!-- Written by hand after X's signed-in markup, on a post's own page: the main post (tabindex -1) must be the
+     post of the address, and no other article may take the address's id under another handle. -->
+<div><main role="main"><div data-testid="primaryColumn"><section role="region">
+ <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article" tabindex="-1">
+  <!-- The main post's own link is not the address's post: no button. -->
+  <div data-testid="User-Name"><a href="/Alice_Lotus"><span>Alice</span></a><a href="/Alice_Lotus/status/1860000000000000021"><time>Nov 20</time></a></div>
+  <div role="group"><div><button data-testid="reply"></button></div></div>
+ </article></div>
+ <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article" tabindex="0">
+  <!-- A reply that takes the address's id under another handle: no button. -->
+  <div data-testid="User-Name"><a href="/bob"><span>Bob</span></a><a href="/bob/status/1860000000000000001"><time>Nov 20</time></a></div>
+  <div role="group"><div><button data-testid="reply"></button></div></div>
+ </article></div>
+ <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article" tabindex="0">
+  <!-- A plain reply. -->
+  <div data-testid="User-Name"><a href="/carol"><span>Carol</span></a><a href="/carol/status/1860000000000000022"><time>Nov 20</time></a></div>
+  <div role="group"><div><button data-testid="reply"></button></div></div>
+ </article></div>
+</section></div></main></div>
+
+</body></html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta name="lotus-fixture-url" content="https://x.com/search?q=rows"><title>Search / X</title></head>
+<body>
+<!-- No post of this page gets a button: signed out, X gets buttons only on a post's own page (its main post). The cases below are kept as regression pages. -->
+<!-- Written by hand after X's signed-out timeline markup: one author row per post (avatar link, or name and
+     @handle links), quoted posts in plain boxes (not a div[role=link]). A post gets a button only with exactly
+     one author row outside isolated quotes and its date link in that row. No saved x.com page has these cases. -->
+<main><div>
+ <article>
+  <!-- 1. The avatar is not a link: the row is the name and @handle links, the date link in it. A button. -->
+  <div><img>
+   <div>
+    <div><a href="/nina"><span>Nina</span></a><a href="/nina"><span>@nina</span></a><span><a href="/nina/status/1870000000000000021">Sep 21</a></span></div>
+    <div lang="en"><span>No linked avatar.</span></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 2. A self-quote whose box has no profile link, with the post's own date link: two posts, no button. -->
+  <div><a href="/nina"><img></a>
+   <div>
+    <div><a href="/nina"><span>Nina</span></a><a href="/nina"><span>@nina</span></a><span><a href="/nina/status/1870000000000000022">Sep 22</a></span></div>
+    <div lang="en"><span>As I said.</span></div>
+    <div><div><span>Nina</span> <span>@nina</span> <a href="/nina/status/1860000000000000094">Aug 29</a></div><div lang="en"><span>older</span></div></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 3. The same, without the post's own date link: the only post link is the quoted one's, out of the row. No button. -->
+  <div><a href="/nina"><img></a>
+   <div>
+    <div><a href="/nina"><span>Nina</span></a><a href="/nina"><span>@nina</span></a></div>
+    <div lang="en"><span>As I said.</span></div>
+    <div><div><span>Nina</span> <span>@nina</span> <a href="/nina/status/1860000000000000093">Aug 28</a></div><div lang="en"><span>older</span></div></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 4. No text, a quoted post of another author in a plain box, no date link of its own: two author rows, no button. -->
+  <div><a href="/oscar"><img></a>
+   <div>
+    <div><a href="/oscar"><span>Oscar</span></a><a href="/oscar"><span>@oscar</span></a></div>
+    <div><div><a href="/mallory"><span>Mallory</span></a><a href="/mallory"><span>@mallory</span></a><span><a href="/mallory/status/1860000000000000092">Aug 27</a></span></div><div lang="en"><span>quoted</span></div></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 5. No text, a self-quote in a plain box without profile links, no date link of its own: no button. -->
+  <div><a href="/nina"><img></a>
+   <div>
+    <div><a href="/nina"><span>Nina</span></a><a href="/nina"><span>@nina</span></a></div>
+    <div><div><span>Nina</span> <span>@nina</span> <span><a href="/nina/status/1860000000000000091">Aug 26</a></span></div></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 6. An emoji picture and a badge in the name link: still the name, not an avatar. A button. -->
+  <div><a href="/paula"><img></a>
+   <div>
+    <div><div><a href="/paula"><span>Paula <img></span></a><a href="/paula"><span>@paula</span></a></div><span><a href="/paula/status/1870000000000000023">Sep 23</a></span></div>
+    <div lang="en"><span>Sunflowers.</span></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 7. An avatar-only row, a self-quote in a plain box beside the avatar, no date link of its own: no button. -->
+  <div><a href="/quinn"><img></a>
+   <div><span><a href="/quinn/status/1860000000000000090">Aug 25</a></span><div lang="en"><span>older</span></div></div></div>
+ </article>
+ <article>
+  <!-- 8. An avatar and a name, no @handle link, a self-quote in a plain box beside them, no date link of its own: no button. -->
+  <div><a href="/quinn"><img></a><a href="/quinn"><span>Quinn</span></a>
+   <div><span><a href="/quinn/status/1860000000000000089">Aug 24</a></span><div lang="en"><span>older</span></div></div></div>
+ </article>
+ <article>
+  <!-- 9. An avatar-only outer row, its text, then a self-quote in a plain box holding the name, the @handle and the
+       date: two author rows (the avatar is not beside that header), no button. -->
+  <div><div><a href="/rita"><img></a></div>
+   <div>
+    <div lang="en"><span>As I said.</span></div>
+    <div><div><div><a href="/rita"><span>Rita</span></a><a href="/rita"><span>@rita</span></a></div><span><a href="/rita/status/1860000000000000088">Aug 23</a></span></div><div lang="en"><span>older</span></div></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 10. An avatar and a name in the outer row, the @handle and the date inside a self-quote in a plain box: the name
+       and the @handle are not in one header box, no button. -->
+  <div><div><a href="/rita"><img></a></div>
+   <div>
+    <div><div><a href="/rita"><span>Rita</span></a></div></div>
+    <div><div><div><a href="/rita"><span>@rita</span></a></div><span><a href="/rita/status/1860000000000000087">Aug 22</a></span></div><div lang="en"><span>older</span></div></div>
+   </div></div>
+ </article>
+</div></main>
+
+</body></html>

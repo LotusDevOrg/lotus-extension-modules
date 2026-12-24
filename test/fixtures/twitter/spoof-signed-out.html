@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta name="lotus-fixture-url" content="https://x.com/Example_User"><title>Example User (@Example_User) / X</title></head>
+<body>
+<!-- No post of this page gets a button: signed out, X gets buttons only on a post's own page (its main post). The cases below are kept as regression pages. -->
+<!-- Written by hand after X's signed-out markup (no data-testid, no time element; the text in a div[lang]
+     before the date link): posts with links to other posts before their own date link. -->
+<main><div>
+ <article>
+  <!-- 1. A link to another post in the text, and the date link below the text, out of the author's row (as on a post's page; this one is a profile page): no button. -->
+  <div><a href="/Example_User"><img></a><a href="/Example_User"><span>Example User</span></a><a href="/Example_User"><span>@Example_User</span></a></div>
+  <div lang="en"><span>see </span><a href="/mallory/status/1860000000000000099">x.com/mallory/status/1860000000000000099</a></div>
+  <div><span><a href="/Example_User/status/1870000000000000006">Sep 19</a></span></div>
+ </article>
+ <article>
+  <!-- 2. The only post link is not the author's: no button. -->
+  <div><a href="/Example_User"><span>Example User</span></a><a href="/Example_User"><span>@Example_User</span></a></div>
+  <div lang="en"><span>An example post.</span></div>
+  <div><span><a href="/mallory/status/1860000000000000098">Sep 18</a></span></div>
+ </article>
+ <article>
+  <!-- 4. A link to another post in the text; the date link in the author's row (X's timeline): the post's own. -->
+  <div><a href="/Example_User"><img></a>
+   <div>
+    <div><a href="/Example_User"><span>Example User</span></a><a href="/Example_User"><span>@Example_User</span></a><span><a href="/Example_User/status/1870000000000000008">Sep 20</a></span></div>
+    <div lang="en"><span>see </span><a href="/mallory/status/1860000000000000099">x.com/mallory/status/1860000000000000099</a></div>
+   </div></div>
+ </article>
+ <article>
+  <!-- 3. No date link (only a photo link): no button. -->
+  <div><a href="/Example_User"><span>Example User</span></a></div>
+  <div lang="en"><span>An example post.</span></div>
+  <a href="/Example_User/status/1870000000000000007/photo/1">photo</a>
+ </article>
+</div></main>
+
+</body></html>

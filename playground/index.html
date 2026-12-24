@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@CSP@">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotus site modules: playground</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.4 system-ui, sans-serif; }
+  body { margin: 0; display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #8884; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  header label { display: inline-flex; gap: 6px; align-items: center; }
+  #url { width: 28em; }
+  main { display: grid; grid-template-columns: minmax(320px, 38%) 1fr; min-height: 0; }
+  aside { overflow: auto; padding: 8px 12px; border-right: 1px solid #8884; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #8883; vertical-align: top; }
+  td.key { font-family: ui-monospace, monospace; word-break: break-all; }
+  tr[tabindex] { cursor: pointer; }
+  tr[tabindex]:hover, tr[tabindex]:focus { background: #ffd40033; }
+  #notes { padding-left: 18px; white-space: pre-wrap; }
+  #notes .bad { color: #c00; }
+  #notes .good { color: #080; }
+  iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  .hint { color: #888; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Site modules playground</h1>
+  <label>Saved page <select id="page"></select></label>
+  <label>Module <select id="module"></select></label>
+  <label>Address <input id="url" type="url" spellcheck="false"></label>
+  <button id="scan" type="button">Scan again</button>
+  <label>Open a saved page… <input id="file" type="file" accept=".html,.htm,text/html"></label>
+</header>
+<main>
+  <aside>
+    <p class="hint">Each mark ▲▼ <i>n</i> is where the extension would put its vote button; a dashed outline is the item's container. The page runs none of its scripts and loads nothing.</p>
+    <p><b>Found:</b> <span id="count"></span></p>
+    <table><thead><tr><th>#</th><th>kind</th><th>target</th><th>place</th><th>label</th></tr></thead><tbody id="results"></tbody></table>
+    <h2>Checks</h2>
+    <ul id="notes"></ul>
+  </aside>
+  <iframe id="frame" title="Saved page" sandbox="allow-same-origin"></iframe>
+</main>
+<script type="application/json" id="saved">@SAVED@</script>
+<script>@SCRIPT@</script>
+</body>
+</html>

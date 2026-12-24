@@ -1,0 +1,71 @@
+name: New site module
+description: Propose a site where a RANK vote button appears (one site per issue).
+title: "Site module: <site>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One site per issue. Read [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) and [doc/SITE-MODULES.md](../blob/main/doc/SITE-MODULES.md) first.
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      description: Name and address.
+      placeholder: "Example: Telegram public channel pages, https://t.me/s/<channel>"
+    validations:
+      required: true
+  - type: checkboxes
+    id: items
+    attributes:
+      label: What a vote can be on
+      options:
+        - label: Posts
+        - label: Profiles
+        - label: Listings or sellers
+        - label: The page itself, as an entity (a "dns:" or "wd:" key)
+  - type: textarea
+    id: ids
+    attributes:
+      label: Stable ids from addresses
+      description: For each kind of item, an example address and the id it gives. Ids come from addresses or the page's own links, never from text. A post id must be a number of at most 8 bytes.
+      placeholder: |
+        https://example.com/@alice/123456 -> profile "alice", post "123456"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: RANK platform
+      description: The platforms the Lotus node knows today. A site outside them votes on entities, or needs a new platform byte in the Lotus node first.
+      options:
+        - twitter
+        - nostr
+        - telegram
+        - poker
+        - localbusiness
+        - entity
+        - none fits (needs a new platform)
+    validations:
+      required: true
+  - type: textarea
+    id: matches
+    attributes:
+      label: Match patterns
+      description: The addresses the module runs on. They become host permissions of the extension; keep them as narrow as the site allows.
+      placeholder: "https://t.me/s/*"
+    validations:
+      required: true
+  - type: textarea
+    id: markup
+    attributes:
+      label: Markup
+      description: Signed-in and signed-out markups, how stable the selectors look, where a small button fits.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: The module only reads the page (no network, storage, cookies, timers, page changes).
+          required: true
+        - label: It needs no permission other than its match patterns (or this issue explains why).
+          required: true

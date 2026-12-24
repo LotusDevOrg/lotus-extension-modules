@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta name="lotus-fixture-url" content="https://x.com/alice/status/1870000000000000031"><title>Alice on X</title></head>
+<body>
+<!-- Written by hand after X's signed-out markup of a post's page: the main post (first, its date link below the
+     text, as on X's post pages), then replies. A reply of the same author quoting the main post in a plain box,
+     without a date link of its own, must not take the main post's id. No saved x.com page has this case. -->
+<main><div>
+ <article>
+  <div><div><a href="/alice"><img></a><a href="/alice"><span>Alice</span></a><a href="/alice"><span>@alice</span></a></div>
+   <div lang="en"><span>The main post.</span></div>
+   <div><span><a href="/alice/status/1870000000000000031">4:20 AM · Sep 18, 2026</a></span></div></div>
+ </article>
+ <article>
+  <div><a href="/alice"><img></a>
+   <div>
+    <div><a href="/alice"><span>Alice</span></a><a href="/alice"><span>@alice</span></a></div>
+    <div lang="en"><span>And again.</span></div>
+    <div><div><span>Alice</span> <span>@alice</span> <span><a href="/alice/status/1870000000000000031">Sep 18</a></span></div><div lang="en"><span>The main post.</span></div></div>
+   </div></div>
+ </article>
+ <article>
+  <div><a href="/bob"><img></a>
+   <div>
+    <div><a href="/bob"><span>Bob</span></a><a href="/bob"><span>@bob</span></a><span><a href="/bob/status/1870000000000000032">Sep 18</a></span></div>
+    <div lang="en"><span>A reply.</span></div>
+   </div></div>
+ </article>
+</div></main>
+
+</body></html>
