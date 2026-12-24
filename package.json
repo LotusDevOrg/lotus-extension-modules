@@ -6,7 +6,7 @@
     "description": "Site modules for the Lotus browser extension (not the extension itself): where a RANK vote button goes on each web site. Module SDK, saved pages, tests and a playground.",
     "license": "MIT",
     "engines": {
-        "node": ">=22"
+        "node": ">=22.13"
     },
     "scripts": {
         "lint": "node scripts/lint.mjs",

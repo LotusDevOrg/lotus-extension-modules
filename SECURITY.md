@@ -31,8 +31,9 @@ to the weakest:
      runtime draws the buttons (in a closed shadow root) and counts only
      the user's own clicks on them (trusted events), not clicks made by
      page scripts.
-   - The background checks the sender of every message against the origins
-     the module declares (and the user's switch for that site), and checks
+   - The background checks the sender of every message against the sites of
+     the module (the origins it declares; for Wikipedia, which declares
+     none, a host pattern) and the user's switch for that site, and checks
      every target again (platform, profile, post id, entity key) before it
      signs anything. Signing happens in the background, never in a page.
    - One-click votes (the default amount, wallet unlocked, the setting on)
@@ -66,16 +67,21 @@ The X module (`src/modules/twitter.ts`):
   post, of that header's handle; its date link inside that header, or the
   article is the main post of a post's page and the post is the address's.
 - **Signed out** (no such header): buttons only on a post's own page
-  (/<handle>/status/<id>), on its main post (the first post), the target
-  taken from the address, and the article verified as that post by its own
-  date link. No button on signed-out timelines, profiles or replies.
+  (/<handle>/status/<id>), on its main post (the first post). The post id
+  is the address's; the handle is the address's too, or, when the address
+  names none (/i/status/<id>, /i/web/status/<id>), the one of the post's
+  own date link. The
+  article is verified as that post by its own date link. No button on
+  signed-out timelines, profiles or replies.
 - On a post's page, the main post (signed in, tabindex -1; signed out, the
   first post) must be the address's post, and no other post takes the
   address's id under another handle.
 - A link counts only as https on x.com, www.x.com, twitter.com or
   mobile.twitter.com, or site-relative.
 
-Anything else gives no button. Lotus Desktop's X reader lists its posts by
+No other post gets a button. A profile page gets one button for the
+profile of the address, only when X's name box or profile header is in the
+page (X's signed-in markup). Lotus Desktop's X reader lists its posts by
 the same rule.
 
 ## Planned (not built)

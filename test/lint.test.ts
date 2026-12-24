@@ -19,12 +19,12 @@ describe('lint', () => {
 
     it('no import of the wallet core, anywhere, in any form', () => {
         for (const rel of ['src/modules/a.ts', 'sdk/a.ts', 'test/a.test.ts', 'harness/a.ts', 'playground/a.ts', 'scripts/a.mjs']) {
-            expect(other("import { x } from '@wallet/lib/rankScript';", rel).join(), rel).toMatch(/wallet core/);
-            expect(other("export * from '@shared/rank3/rank3.js';", rel).join(), rel).toMatch(/wallet core/);
+            expect(other("import { x } from '@wallet/lib/example';", rel).join(), rel).toMatch(/wallet core/);
+            expect(other("export * from '@shared/example/example.js';", rel).join(), rel).toMatch(/wallet core/);
             expect(other("const m = await import('@wallet/x');", rel).join(), rel).toMatch(/wallet core/);
         }
         expect(other("import x = require('@wallet/x');").join()).toMatch(/wallet core/);
-        expect(other("type T = import('@shared/rank3/rank3.js').EntityAnswer;").join()).toMatch(/wallet core/);
+        expect(other("type T = import('@shared/example/example.js').ExampleType;").join()).toMatch(/wallet core/);
         expect(other("const m = require('@shared/x');", 'scripts/a.cjs').join()).toMatch(/wallet core/);
         // Hidden from a text scan: after a regex literal holding a quote, in a keyword context, in a template.
         expect(other("const r = /[\"']/; const m = await import('@wallet/x');").join()).toMatch(/wallet core/);
