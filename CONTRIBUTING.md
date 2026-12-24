@@ -13,8 +13,10 @@ Open an issue with the **New site module** template: the site, what can be
 voted on, how each id comes from an address, the RANK platform, the match
 patterns. The platforms the Lotus node knows today are twitter, nostr,
 telegram, poker and localbusiness; a site outside them votes on entities
-(`dns:<host>`, `wd:Q…`) or needs a new platform byte in the Lotus node
-first. The issue settles which before any code.
+(`dns:<host>`, `wd:Q…`) or needs a new platform byte in the Lotus node.
+The issue settles which. You can save pages and write the module meanwhile:
+for a new platform, add its id to `RANK_PLATFORMS` in `sdk/index.ts` in
+your branch.
 
 ## One site per pull request
 
@@ -87,7 +89,8 @@ playground too (`npm run playground`).
 The maintainers review the module in the extension, add what the extension
 needs for the site (content script, host permissions, settings switch and
 its words), pin the merged commit in the extension's build, and ship it in
-an extension release.
+an extension release. For a module written outside the project, the pin and
+the release wait for the safety work named in the next section.
 
 ## What a contributor cannot do yet
 

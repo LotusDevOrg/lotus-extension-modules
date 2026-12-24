@@ -14,7 +14,7 @@ Each page carries the address it is of:
 ```json
 {
   "found": [
-    { "kind": "post", "key": "twitter/alice_lotus/1860000000000000001", "place": "append", "anchor": "div[role=\"group\"]" }
+    { "kind": "post", "key": "twitter/example_lotus/1860000000000000001", "place": "append", "anchor": "div[role=\"group\"]" }
   ]
 }
 ```
@@ -27,15 +27,21 @@ committing it. A page where nothing is to be voted on (a login page) has
 
 ## The pages here
 
+Every account, handle, name and post in the saved X pages is invented; any
+likeness to a real account is accidental (nobody can know that a short
+handle is free). What stays real is X's own interface text in the four
+pages saved from x.com, and the subject of the Wikipedia page: a public
+monument, with its public Wikidata number.
+
 - `twitter/signed-out-login.html`, `signed-out-missing-profile.html`,
   `signed-out-post.html`, `signed-out-profile.html`: x.com saved signed out
   (2026-11), then reduced to the elements and attributes the module reads
-  (no styles, scripts, images or other attributes), with the names,
+  (no styles, scripts, image addresses or other attributes), with the names,
   handles, numeric ids, texts, counts and dates replaced by examples
   (`Example_User`, `1870000000000000001`…, "An example post.").
 - the other `twitter/signed-out-*.html`, `spoof-*.html` and
-  `status-page-*.html`: written by hand after X's markup, one case each (a
-  comment in the page says which).
+  `status-page-*.html`: written by hand after X's markup, one or more cases each
+  (the comments in the page say which).
 - `twitter/signed-in-*.html`: written by hand after X's signed-in markup
   (data-testid attributes).
 - `wikipedia/article.html`: written by hand after MediaWiki's Vector 2022
@@ -52,7 +58,8 @@ A saved page is your own capture, reduced and anonymised:
    `<svg>`, `<link>`, `<noscript>`, images' addresses, media, inline JSON
    state, and every attribute the module does not read (classes, styles,
    `aria-*`, `data-*` the module ignores, cookies or tokens in attributes,
-   tracking ids). The elements and their nesting stay.
+   tracking ids). The elements that carry something and their nesting
+   stay; empty wrappers may go.
 3. Replace everything that could identify a real person or account with
    examples, everywhere it appears (links, attributes, titles, text):
    names, handles, numeric ids (keep their shape: the same number of

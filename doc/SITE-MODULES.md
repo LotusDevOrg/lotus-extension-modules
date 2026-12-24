@@ -63,8 +63,10 @@ definitions of these types, and its tests check that they are the same as
 - **The RANK platform must exist in the node.** The platforms the Lotus
   node knows today: twitter 1, nostr 2, telegram 3, poker 4,
   localbusiness 5 (`RANK_PLATFORMS` in the SDK). A new site needs a new
-  platform byte in the node first (with its decoding and indexing); until
-  then a site can vote on entities. A post id is
+  platform byte in the node (with its decoding and indexing) before real
+  votes on it can start; until then a site can vote on entities. The module
+  can be written before that: add the network's id to `RANK_PLATFORMS` in
+  your branch, and a maintainer assigns the number in the issue. A post id is
   8 bytes (a number) in a plain RANK vote: a site whose item ids are not
   numbers votes on profiles only, or on entities.
 

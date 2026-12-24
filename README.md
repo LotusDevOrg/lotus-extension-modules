@@ -7,6 +7,8 @@ be on are, the stable id of each, and where a small vote button fits. The
 extension does everything else (the button, the score, the vote, the
 wallet, the signing); a module only reads the page.
 
+New here? Start with [Add a new social network to Lotus](doc/ADD-A-NETWORK.md).
+
 This repository holds:
 
 | Path | What |
@@ -17,6 +19,7 @@ This repository holds:
 | `test/` | the tests: every module on every saved page (`contract.test.ts`), one file per site |
 | `harness/` | the checks and the saved-page loader the tests and the playground use |
 | `playground/` | a page that shows a saved page with a mark where each button would go |
+| `doc/ADD-A-NETWORK.md` | where to start: adding a network, step by step |
 | `doc/SITE-MODULES.md` | the interface and the rules |
 | `SECURITY.md` | what stands between a module and harm, and how to report a vulnerability |
 
@@ -27,7 +30,7 @@ Everything below works with this repository alone.
 
 ## Requirements
 
-Git, Node.js 22 or later and npm. No browser is needed for the tests
+Git, Node.js 22.13 or later and npm. No browser is needed for the tests
 (jsdom), and no account, key or coin.
 
 ## Build and test
@@ -58,7 +61,9 @@ lists what it blocked).
 
 You cannot see real vote buttons on a live site with this repository: the
 buttons need the extension, and the extension is built with a module only
-after the module is merged here and pinned in a release. To check a module
+after the module is merged here and pinned in a release (for a module
+written outside the project, see "What a contributor cannot do yet" in
+[CONTRIBUTING.md](CONTRIBUTING.md)). To check a module
 against a live site before that, save the page from your own browser (see
 [test/fixtures/README.md](test/fixtures/README.md)) and open it in the
 playground.

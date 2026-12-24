@@ -30,13 +30,31 @@ body:
       description: For each kind of item, an example address and the id it gives. Ids come from addresses or the page's own links, never from text. A post id must be a number of at most 8 bytes.
       placeholder: |
         https://example.com/@alice/123456 -> profile "alice", post "123456"
+        https://m.example.com/@alice/123456?ref=share -> the same
+        https://example.com/search?q=alice -> nothing
+    validations:
+      required: true
+  - type: textarea
+    id: name-check
+    attributes:
+      label: Does the site check the name in a link?
+      description: On some sites a link holds a name and a number, and the site opens the item by the number alone, whatever name is written. Swap the name in a real link and say whether the same item opens. If it does, the name in a link proves nothing, and the module must read the author from the item itself. Write "no name in the links" when that is the case.
+      placeholder: "Example: https://example.com/@bob/123456 opens the same post as https://example.com/@alice/123456: the name is not checked."
+    validations:
+      required: true
+  - type: input
+    id: id-shape
+    attributes:
+      label: Shape of the item id
+      description: What a post's id looks like. A plain RANK vote carries a post id of at most 8 bytes, so a number fits. A site whose ids have another form votes on profiles only, or on entities, today. Write "none" when only profiles or entities are voted on.
+      placeholder: "Example: a number of up to 19 digits; or 11 letters, digits, - and _; or none"
     validations:
       required: true
   - type: dropdown
     id: platform
     attributes:
       label: RANK platform
-      description: The platforms the Lotus node knows today. A site outside them votes on entities, or needs a new platform byte in the Lotus node first.
+      description: The platforms the Lotus node knows today. A site outside them votes on entities, or needs a new platform byte in the Lotus node, which a maintainer assigns in this issue. You can start writing the module meanwhile.
       options:
         - twitter
         - nostr
