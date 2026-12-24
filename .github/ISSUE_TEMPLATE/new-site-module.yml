@@ -27,7 +27,7 @@ body:
     id: ids
     attributes:
       label: Stable ids from addresses
-      description: For each kind of item, an example address and the id it gives. Ids come from addresses or the page's own links, never from text. A post id must be a number of at most 8 bytes.
+      description: For each kind of item, an example address and the id it gives. Ids come from addresses or the page's own links, never from text. A post id must be a number of at most 8 bytes. Say also whether a name in the address can change or be given to somebody else later, with a link to where the site says so.
       placeholder: |
         https://example.com/@alice/123456 -> profile "alice", post "123456"
         https://m.example.com/@alice/123456?ref=share -> the same
@@ -54,7 +54,7 @@ body:
     id: platform
     attributes:
       label: RANK platform
-      description: The platforms the Lotus node knows today. A site outside them votes on entities, or needs a new platform byte in the Lotus node, which a maintainer assigns in this issue. You can start writing the module meanwhile.
+      description: The platforms the Lotus node knows today. A site outside them votes on entities, or is a new network, and a maintainer assigns its number in this issue. You can write the module meanwhile; leave sdk/index.ts as it is.
       options:
         - twitter
         - nostr
@@ -62,7 +62,7 @@ body:
         - poker
         - localbusiness
         - entity
-        - none fits (needs a new platform)
+        - none fits (a new network)
     validations:
       required: true
   - type: textarea

@@ -32,6 +32,10 @@ interface Found {
 }
 ```
 
+`id`, `label`, `platform`, `origins` and `matches` are written as plain
+strings and lists of plain strings, in one exported constant per file: the
+developer extension reads them from the text of the file, without running it.
+
 The Lotus extension builds the modules of this repository against its own
 definitions of these types, and its tests check that they are the same as
 `sdk/`.
@@ -60,19 +64,21 @@ definitions of these types, and its tests check that they are the same as
 - **Saved pages and tests.** Saved pages in `test/fixtures/<id>/` with
   their `.expected.json` (`test/fixtures/README.md`), and a test file
   `test/<id>.test.ts` for the site's own cases.
-- **The RANK platform must exist in the node.** The platforms the Lotus
-  node knows today: twitter 1, nostr 2, telegram 3, poker 4,
-  localbusiness 5 (`RANK_PLATFORMS` in the SDK). A new site needs a new
-  platform byte in the node (with its decoding and indexing) before real
-  votes on it can start; until then a site can vote on entities. The module
-  can be written before that: add the network's id to `RANK_PLATFORMS` in
-  your branch, and a maintainer assigns the number in the issue. A post id is
+- **A vote needs the number of its network.** The Lotus node knows
+  twitter 1, nostr 2, telegram 3, poker 4 and localbusiness 5
+  (`RANK_PLATFORMS` in the SDK). A module for a new network can be written,
+  tested and merged before it has a number: `npm run check` gives a notice,
+  and `sdk/index.ts` stays as it is. Maintainers assign the number in the
+  issue, and `npm run check:release` refuses the module until it is there.
+  A post id is
   8 bytes (a number) in a plain RANK vote: a site whose item ids are not
   numbers votes on profiles only, or on entities.
 
 ## Adding a module
 
-In this repository:
+In this repository (`npm run new-module -- <name>` writes the files of steps
+1 to 3 for a made-up page; [docs/first-module.md](../docs/first-module.md)
+goes through it on a real site):
 
 1. `src/modules/<id>.ts` implementing `SiteModule`, added to
    `src/modules/index.ts`. Imports: `'lotus-site-sdk'` and files of
@@ -81,6 +87,8 @@ In this repository:
 3. `test/<id>.test.ts`.
 4. `npm run check`, and a look at the playground (`npm run playground`,
    then open `dist/playground/index.html`).
+5. `npm run dev:extension -- --module <id>`: the module in the real
+   buttons, on the live site, with simulated votes.
 
 In the extension (the maintainers, after review): the content-script entry
 for the module's `matches`, the manifest's host permissions (they grow by

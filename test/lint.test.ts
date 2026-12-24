@@ -17,14 +17,32 @@ describe('lint', () => {
         expect(other('import { from "x";').join()).toMatch(/cannot parse/);
     });
 
+    it('no source map comment in what is bundled: it names files the bundler would read', () => {
+        const map = 'sourceMappingURL=data:application/json;base64,e30=';
+        for (const c of [`//# ${map}`, `//@ ${map}`, `/*# ${map} */`, '//# sourceMappingURL=other.map', '//# sourceURL=x']) {
+            for (const rel of ['src/modules/a.ts', 'sdk/a.ts', 'harness/a.ts', 'dev-extension/a.ts', 'playground/a.ts']) expect(other(`export const a = 1;\n${c}\n`, rel).join(), `${rel}: ${c}`).toMatch(/source map/);
+        }
+    });
+
+    it('no character in a module that a reviewer cannot see', () => {
+        for (const c of ['\u001b', '\u202e', '\u2066', '\u200b', '\u0000', '\u009b']) expect(mod(`// a${c}b`).join(), JSON.stringify(c)).toMatch(/U\+[0-9A-F]{4}/);
+        expect(mod("// アメーバ, é, 日本, tabs\tand\r\nlines")).toEqual([]);
+    });
+
+    it('what it prints holds no control character, and one line for each problem', () => {
+        const out = other("import x from '@wallet/\\u001b[2J\\n::error::x';").join('');
+        expect(out).toMatch(/wallet core/);
+        expect(out).toMatch(/^[ -~]*$/);
+    });
+
     it('no import of the wallet core, anywhere, in any form', () => {
         for (const rel of ['src/modules/a.ts', 'sdk/a.ts', 'test/a.test.ts', 'harness/a.ts', 'playground/a.ts', 'scripts/a.mjs']) {
-            expect(other("import { x } from '@wallet/lib/example';", rel).join(), rel).toMatch(/wallet core/);
-            expect(other("export * from '@shared/example/example.js';", rel).join(), rel).toMatch(/wallet core/);
+            expect(other("import { x } from '@wallet/example';", rel).join(), rel).toMatch(/wallet core/);
+            expect(other("export * from '@shared/example.js';", rel).join(), rel).toMatch(/wallet core/);
             expect(other("const m = await import('@wallet/x');", rel).join(), rel).toMatch(/wallet core/);
         }
         expect(other("import x = require('@wallet/x');").join()).toMatch(/wallet core/);
-        expect(other("type T = import('@shared/example/example.js').ExampleType;").join()).toMatch(/wallet core/);
+        expect(other("type T = import('@shared/example.js').ExampleType;").join()).toMatch(/wallet core/);
         expect(other("const m = require('@shared/x');", 'scripts/a.cjs').join()).toMatch(/wallet core/);
         // Hidden from a text scan: after a regex literal holding a quote, in a keyword context, in a template.
         expect(other("const r = /[\"']/; const m = await import('@wallet/x');").join()).toMatch(/wallet core/);

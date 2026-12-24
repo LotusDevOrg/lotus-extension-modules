@@ -52,6 +52,21 @@ pinned commit are what the extension relies on today, so a module written
 outside the project is reviewed and merged here, and is built into a
 released extension only once the work under "Planned" below is finished.
 
+## Where a module's code runs outside the extension
+
+- **The tests** (`npm test`) load the modules in Node, with no isolation:
+  the traps of `harness/fixtures.ts` find mistakes, they hold nothing back.
+  Pull requests are tested on GitHub's runners only (CONTRIBUTING.md,
+  "Reviewing a pull request").
+- **The developer extension** (`npm run dev:extension`) never runs a module
+  on the machine. Its script lints `src/modules`, reads the module's id,
+  label, platform, origins and match patterns from the source text
+  (`scripts/module-facts.mjs`: plain literals, or the build stops), checks
+  the match patterns itself, and bundles the code. In the browser it asks
+  for the module's sites and the score server, and holds no wallet.
+- **The playground** bundles the modules; they run in its page only, under
+  its Content-Security-Policy.
+
 ## A button is for the item shown, or there is none
 
 A module fails closed: when it cannot tell from the markup which item an

@@ -67,14 +67,32 @@ describe('checkModule', () => {
         expect(checkModule(mod({ matches: ['https://*/*'] })).join()).toMatch(/one site only/);
         expect(checkModule(mod({ origins: ['https://other.example.org'] })).join()).toMatch(/not covered/);
         expect(checkModule(mod({ origins: ['https://example.com/path'] })).join()).toMatch(/no path/);
-        expect(checkModule(mod({ platform: 'myspace' as never })).join()).toMatch(/not a RANK platform/);
+        expect(checkModule(mod({ platform: 'My Space' as never })).join()).toMatch(/platform "My Space"/);
         expect(checkModule(mod({ id: 'Bad Id' })).join()).toMatch(/id/);
         expect(checkModule(mod({ itemSelector: 'article' })).join()).toMatch(/itemSelector without scanItem/);
         expect(checkModule(mod({ scanItem: () => null })).join()).toMatch(/scanItem without itemSelector/);
     });
     it('a "*." host covers the site and its subdomains only', () => {
-        expect(checkModule(mod({ matches: ['https://*.example.com/*'], origins: ['https://www.example.com', 'https://example.com'] }))).toEqual([]);
-        expect(checkModule(mod({ matches: ['https://*.example.com/*'], origins: ['https://badexample.com'] })).join()).toMatch(/not covered/);
+        expect(checkModule(mod({ matches: ['https://*.wikipedia.org/*'], origins: ['https://en.wikipedia.org', 'https://wikipedia.org'] }))).toEqual([]);
+        expect(checkModule(mod({ matches: ['https://*.wikipedia.org/*'], origins: ['https://badwikipedia.org'] })).join()).toMatch(/not covered/);
+    });
+    it('"*." only for the sites listed: *.co.uk would be every site of a country, *.github.io every site of a host', () => {
+        for (const host of ['*.co.uk', '*.com.au', '*.github.io', '*.example.com', '*.wikipedia.org.example.com']) {
+            expect(checkModule(mod({ matches: ['https://example.com/*', `https://${host}/*`] })).join(), host).toMatch(/SUBDOMAINS_OF/);
+        }
+    });
+    it('a match pattern holds letters, digits and signs only', () => {
+        for (const c of ['\u001b[2A\u001b[J', '\u0000', '\u0007', '\u009b2J', '\u202e', '\u200b', '\u00a0', 'é']) {
+            const said = checkModule(mod({ matches: ['https://example.com/*', `https://example.com/a${c}b/*`] })).join();
+            expect(said, JSON.stringify(c)).toMatch(/match .*%/);
+            expect(said).toMatch(/^[ -~]*$/);
+            expect(checkModule(mod({ matches: [`http://example.com/${c}`] })).join().split('origin')[0], JSON.stringify(c)).toMatch(/^[ -~]*$/);
+        }
+        expect(checkModule(mod({ matches: ['https://example.com/*', "https://example.com/%E3%83%96/~a_b-c.html?x=1&y=(2)!$',;:@+*"] }))).toEqual([]);
+    });
+    it('a label holds no invisible or control character', () => {
+        for (const c of ['\u001b[2J', '\u0000', '\n', '\u009b', '\u202e', '\u200b']) expect(checkModule(mod({ label: `Site${c}` })).join(), JSON.stringify(c)).toMatch(/label/);
+        expect(checkModule(mod({ label: 'アメーバブログ (Ameba)' }))).toEqual([]);
     });
 });
 

@@ -12,8 +12,16 @@
         "lint": "node scripts/lint.mjs",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
+        "test:guide": "vitest run --config vitest.guide.config.ts",
+        "test:browser": "node test/browser/dev-extension.mjs",
         "playground": "node scripts/build-playground.mjs",
-        "check": "npm run lint && npm run typecheck && npm test && npm run playground"
+        "networks": "node scripts/networks.mjs",
+        "new-module": "node scripts/new-module.mjs",
+        "update-expected": "node scripts/update-expected.mjs",
+        "dev:extension": "node scripts/dev-extension.mjs",
+        "sync-runtime": "node scripts/sync-runtime.mjs",
+        "check": "npm run lint && npm run typecheck && npm test && npm run playground && npm run networks",
+        "check:release": "npm run check && node scripts/networks.mjs --release"
     },
     "devDependencies": {
         "@types/node": "22.20.5",

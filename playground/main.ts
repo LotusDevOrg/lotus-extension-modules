@@ -5,7 +5,7 @@
 // playground's Content-Security-Policy, which the frame inherits).
 import type { Found, SiteModule } from 'lotus-site-sdk';
 import { MODULES } from '../src/modules';
-import { checkIncremental, checkModule, checkScan, keyOf } from '../harness/check';
+import { checkIncremental, checkModule, checkScan, keyOf, networkNotice } from '../harness/check';
 import { cssEscape } from '../harness/css-escape';
 
 interface Expected {
@@ -96,6 +96,8 @@ function run(): void {
         return;
     }
     for (const p of checkModule(mod)) note(`module: ${p}`, 'bad');
+    const notice = networkNotice(mod);
+    if (notice) note(notice, 'info');
     let found: Found[] = [];
     try {
         found = mod.scan(doc, url);

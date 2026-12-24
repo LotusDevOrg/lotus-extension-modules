@@ -20,18 +20,21 @@ This repository holds:
 | `harness/` | the checks and the saved-page loader the tests and the playground use |
 | `playground/` | a page that shows a saved page with a mark where each button would go |
 | `doc/ADD-A-NETWORK.md` | where to start: adding a network, step by step |
+| `docs/first-module.md` | from a clone to a working button |
+| `dev-extension/` | the developer extension: a module in the real buttons, on the live site, with simulated votes |
 | `doc/SITE-MODULES.md` | the interface and the rules |
 | `SECURITY.md` | what stands between a module and harm, and how to report a vulnerability |
 
-The extension itself (wallet, browser node, signing, the content runtime
-that places the buttons) is not in this repository. It is built from the
-Lotus sources, with the modules of this repository at a pinned commit.
+The extension itself (wallet, browser node, signing) is not in this
+repository. It is built from the Lotus sources, with the modules of this
+repository at a pinned commit. The files that draw its buttons are here as
+copies, for the developer extension.
 Everything below works with this repository alone.
 
 ## Requirements
 
-Git, Node.js 22.13 or later and npm. No browser is needed for the tests
-(jsdom), and no account, key or coin.
+Git, Node.js 22.13 or later and npm. No browser is needed for
+`npm run check` (jsdom), and no account, key or coin.
 
 ## Build and test
 
@@ -43,7 +46,10 @@ npm run lint        # source rules: a module only reads the page
 npm run typecheck   # tsc, strict
 npm test            # vitest: modules on saved pages, the harness, the lint rules
 npm run playground  # dist/playground/index.html
+npm run networks    # a notice for a module whose network has no number yet
 npm run check       # all of the above
+npm run test:browser  # the developer extension in Chrome and Firefox, on saved pages (the browsers it finds)
+npm run test:guide    # docs/first-module.md, followed step by step (slow)
 ```
 
 ## Playground
@@ -57,16 +63,31 @@ yourself. The page shown runs none of its scripts (sandboxed frame) and
 loads nothing (the playground's Content-Security-Policy; the browser console
 lists what it blocked).
 
+## Trying a module in the browser
+
+```sh
+npm run dev:extension -- --module twitter
+```
+
+builds an unpacked **developer extension** in `dist/dev-extension`: the
+module in the Lotus extension's own buttons, on the live site. Votes are
+simulated: a click shows the network, the item, the exact target, its link
+and the bytes of the vote; nothing is signed or sent, and there is no
+wallet in it. Scores are read from a public Lotus node. It asks for the
+module's sites and that node, and for no permission.
+
+[docs/first-module.md](docs/first-module.md) goes from a clone to a working
+button on a new site.
+
+Eight files in `dev-extension/runtime` are the extension's own button files,
+published with permission, MIT; `npm run sync-runtime` checks them
+([which files, and what is not there](dev-extension/README.md)).
+
 ## What you cannot do yet
 
-You cannot see real vote buttons on a live site with this repository: the
-buttons need the extension, and the extension is built with a module only
-after the module is merged here and pinned in a release (for a module
-written outside the project, see "What a contributor cannot do yet" in
-[CONTRIBUTING.md](CONTRIBUTING.md)). To check a module
-against a live site before that, save the page from your own browser (see
-[test/fixtures/README.md](test/fixtures/README.md)) and open it in the
-playground.
+A module written outside the project is reviewed and merged here, and is not
+in a released extension yet: see "What a contributor cannot do yet" in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributing
 

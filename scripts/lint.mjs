@@ -5,6 +5,8 @@
 //   everywhere:   no import of the Lotus wallet core (@wallet/…, @shared/…):
 //                 it is not part of this repository and modules never need it;
 //                 every import(), require() and import type names a string literal;
+//   what is bundled (all but scripts/ and test/): no source map comment,
+//                 which names files for a bundler to read;
 //   sdk/:         imports only its own files;
 //   src/modules/: imports only its own files and 'lotus-site-sdk'; no dynamic
 //                 import() or require(); none of the APIs a module must not use
@@ -12,6 +14,7 @@
 //                 page changes, navigation, code loading, logging, clocks and
 //                 randomness), by name, by property (a.b or a['b']), and no
 //                 call through a computed property (a[x]()).
+//                 No character that a reviewer cannot see.
 //                 test/harness.test.ts and the contract test check the same at
 //                 run time; this lint says it at the line that does it.
 //
@@ -22,9 +25,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
+import { plainLine } from '../harness/patterns.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIRS = ['sdk', 'src', 'harness', 'playground', 'test', 'scripts'];
+const DIRS = ['sdk', 'src', 'harness', 'playground', 'dev-extension', 'test', 'scripts'];
+/** What a build of this repository bundles. */
+const BUNDLED = /^(sdk|src|harness|playground|dev-extension)\//;
 const EXT = /\.(ts|mts|cts|js|mjs|cjs)$/;
 
 /** Names a module must not refer to (globals), with what they are. */
@@ -160,6 +166,10 @@ function isAssignmentTarget(obj) {
 
 /** Problems of one file: [{line, message}]. `rel` is its path from the repository root, with "/". */
 export function lintSource(rel, text) {
+    return problemsOf(rel, text).map((p) => ({ ...p, message: plainLine(p.message) }));
+}
+
+function problemsOf(rel, text) {
     const out = [];
     const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, scriptKind(rel));
     const at = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
@@ -173,6 +183,13 @@ export function lintSource(rel, text) {
 
     const isModule = rel.startsWith('src/modules/');
     const isSdk = rel.startsWith('sdk/');
+
+    // On the text itself, comments included.
+    text.replace(/^\uFEFF/, '').split('\n').forEach((s, i) => {
+        if (BUNDLED.test(rel) && /source(Mapping)?URL/i.test(s)) out.push({ line: i + 1, message: 'a source map comment (sourceMappingURL): it names files for the bundler to read, and has no place in a source file' });
+        const unseen = isModule && /(?![\t\r])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.exec(s);
+        if (unseen) out.push({ line: i + 1, message: `a character that is not seen (${plainLine(unseen[0]).slice(1, -1)}): write it as an escape in a string, or leave it out` });
+    });
 
     const checkSpec = (node, spec) => {
         if (/^@(wallet|shared)(\/|$)/.test(spec)) add(node, `imports ${spec}: the Lotus wallet core is not part of this repository (modules use 'lotus-site-sdk' only)`);

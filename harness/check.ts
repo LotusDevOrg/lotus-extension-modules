@@ -4,6 +4,7 @@
 // (playground/) use the same ones. Each check returns a list of problems,
 // empty when all is well.
 import { RANK_PLATFORMS, type Found, type SiteModule } from 'lotus-site-sdk';
+import { ID_RE, ORIGIN_RE, hasUnseen, matchProblem, noNumber } from './patterns.mjs';
 
 /** The key the extension gives an item: "<platform>/<profile>[/<post>]" or "entity/<key>". */
 export function keyOf(f: Pick<Found, 'target'>): string {
@@ -12,10 +13,6 @@ export function keyOf(f: Pick<Found, 'target'>): string {
     return `${t.platform}/${t.profile}${t.post ? '/' + t.post : ''}`;
 }
 
-const ID_RE = /^[a-z][a-z0-9-]{1,31}$/;
-// A match pattern for one site: https only, a host (optionally "*." first), a path.
-const MATCH_RE = /^https:\/\/(\*\.)?([a-z0-9-]+\.)+[a-z]{2,}\/\S*$/;
-const ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,}$/;
 const POST_RE = /^[0-9]{1,20}$/;
 const MAX_POST = 2n ** 64n - 1n;
 const MAX_LABEL = 200;
@@ -36,15 +33,26 @@ function matchCovers(match: string, origin: string): boolean {
     return o[1] === host;
 }
 
+/**
+ * A network without a number is no mistake of the module: this says so, and
+ * null for a network that has one. The refusal is in the maintainers' release
+ * step (scripts/networks.mjs), before the module goes into the extension.
+ */
+export function networkNotice(m: Pick<SiteModule, 'platform'>): string | null {
+    return m.platform === 'entity' || (RANK_PLATFORMS as readonly string[]).includes(m.platform) ? null : noNumber(m.platform);
+}
+
 /** Problems of a module's description (id, platform, origins, match patterns, optional methods). */
 export function checkModule(m: SiteModule): string[] {
     const out: string[] = [];
     if (!ID_RE.test(m.id)) out.push(`id "${m.id}": lower case letters, digits and "-", 2 to 32 characters`);
     if (typeof m.label !== 'string' || !m.label.trim()) out.push('label: empty');
-    if (m.platform !== 'entity' && !(RANK_PLATFORMS as readonly string[]).includes(m.platform)) out.push(`platform "${String(m.platform)}": not a RANK platform`);
+    else if (hasUnseen(m.label)) out.push('label: it holds a control character, or one that is not seen');
+    if (typeof m.platform !== 'string' || !ID_RE.test(m.platform)) out.push(`platform "${String(m.platform)}": the name of a network, like an id`);
     if (!Array.isArray(m.matches) || m.matches.length === 0) out.push('matches: at least one match pattern');
     for (const p of m.matches || []) {
-        if (!MATCH_RE.test(p)) out.push(`match "${p}": https://<host>/<path> of one site only (no <all_urls>, no http:, no "*" host)`);
+        const bad = matchProblem(p);
+        if (bad) out.push(bad);
     }
     if (new Set(m.matches).size !== (m.matches || []).length) out.push('matches: duplicates');
     for (const o of m.origins || []) {

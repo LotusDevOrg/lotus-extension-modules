@@ -47,3 +47,31 @@ jobs:
 
       - name: Playground builds
         run: npm run playground
+
+      - name: Networks (a notice for one without a number)
+        run: npm run networks
+
+  extension:
+    name: developer extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install (lockfile, no install scripts)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: The guide for a first module, followed step by step
+        run: npm run test:guide
+
+      - name: The developer extension in Chrome and Firefox (saved pages, no network)
+        run: npm run test:browser -- chrome firefox
