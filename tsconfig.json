@@ -18,5 +18,5 @@
             "lotus-site-sdk": ["sdk/index.ts"]
         }
     },
-    "include": ["sdk/**/*.ts", "src/**/*.ts", "harness/**/*.ts", "test/**/*.ts", "playground/**/*.ts", "vitest.config.ts"]
+    "include": ["sdk/**/*.ts", "src/**/*.ts", "harness/**/*.ts", "test/**/*.ts", "playground/**/*.ts", "dev-extension/**/*.ts", "vitest.config.ts", "vitest.guide.config.ts"]
 }

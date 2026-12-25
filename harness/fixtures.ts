@@ -9,7 +9,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Found, SiteModule } from 'lotus-site-sdk';
+import type { SiteModule } from 'lotus-site-sdk';
+import type { ExpectedItem } from './check';
 
 export const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../test/fixtures');
 
@@ -20,14 +21,6 @@ export interface Fixture {
     html: string;
     doc: Document;
     url: URL;
-}
-
-export interface ExpectedItem {
-    kind: Found['kind'];
-    key: string;
-    place: Found['place'];
-    /** A selector the anchor must match (optional). */
-    anchor?: string;
 }
 
 export interface Expected {

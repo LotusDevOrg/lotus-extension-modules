@@ -2,27 +2,55 @@
   "found": [
     {
       "kind": "post",
-      "key": "twitter/grace/1860000000000000011",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_grace",
+      "post": "1860000000000000011",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     },
     {
       "kind": "post",
-      "key": "twitter/henry/1860000000000000018",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_henry",
+      "post": "1860000000000000018",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     },
     {
       "kind": "post",
-      "key": "twitter/leo/1860000000000000017",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_leo",
+      "post": "1860000000000000017",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     },
     {
       "kind": "post",
-      "key": "twitter/mike/1860000000000000019",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_mike",
+      "post": "1860000000000000019",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     }
   ]
 }

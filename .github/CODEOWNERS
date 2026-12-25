@@ -1,0 +1,13 @@
+# Whose approval a change needs, when the settings of main ask for code owners.
+# Everything here is read by a maintainer before it is merged; these files
+# decide what the checks refuse, so they are read first (SECURITY.md).
+*                     @Boblepointu
+/.github/             @Boblepointu
+/harness/             @Boblepointu
+/scripts/             @Boblepointu
+/sdk/                 @Boblepointu
+/package.json         @Boblepointu
+/package-lock.json    @Boblepointu
+/tsconfig.json        @Boblepointu
+/vitest.config.ts     @Boblepointu
+/test/*               @Boblepointu

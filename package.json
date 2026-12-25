@@ -1,26 +1,34 @@
 {
     "name": "lotus-extension-modules",
     "private": true,
-    "version": "0.1.0",
+    "version": "0.2.0",
     "type": "module",
     "description": "Site modules for the Lotus browser extension (not the extension itself): where a RANK vote button goes on each web site. Module SDK, saved pages, tests and a playground.",
     "license": "MIT",
     "engines": {
-        "node": ">=22"
+        "node": ">=22.13"
     },
     "scripts": {
         "lint": "node scripts/lint.mjs",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
+        "test:guide": "vitest run --config vitest.guide.config.ts",
+        "test:browser": "node test/browser/dev-extension.mjs",
         "playground": "node scripts/build-playground.mjs",
+        "new-module": "node scripts/new-module.mjs",
+        "update-expected": "node scripts/update-expected.mjs",
+        "dev:extension": "node scripts/dev-extension.mjs",
+        "sync-runtime": "node scripts/sync-runtime.mjs",
         "check": "npm run lint && npm run typecheck && npm test && npm run playground"
     },
     "devDependencies": {
         "@types/node": "22.20.5",
         "esbuild": "0.28.2",
         "jsdom": "29.1.1",
+        "tldts": "7.6.10",
         "typescript": "5.9.3",
         "vite": "7.3.8",
-        "vitest": "4.1.12"
+        "vitest": "4.1.12",
+        "yaml": "2.9.1"
     }
 }

@@ -1,0 +1,37 @@
+{
+    "about": "SHA-256 of the button files of the Lotus extension: \"source\" as they are there, \"copy\" as they are here (scripts/sync-runtime.mjs). Published with permission, MIT.",
+    "files": {
+        "content/runtime.ts": {
+            "source": "532c5d1bccc5160915947585d209c99373d5a55c90233ac3a5cd081a75f28d67",
+            "copy": "568e114531b41f3fb001b48b36740b010c904fae24d0c4513ce0157a323a360b"
+        },
+        "content/schedule.ts": {
+            "source": "08d386e5b5c05ae879d0c33e57fe53ac6cd6074ebc725b2793cce76e7130b7c9",
+            "copy": "7681f695b6ed05b0660f3aa031f37dcb2cadea443c4685a212e5950073afdc5d"
+        },
+        "content/view.ts": {
+            "source": "972e62691e757d243eebe64d29c62a643593e96031d73f1a1f1bcebece3b2275",
+            "copy": "76fdc6999b5bcf3501d2dcdaaf89b9891b5b93851c458a82bcd78beab87999a3"
+        },
+        "content/words.ts": {
+            "source": "f0a8f738b9f535544773e5b46431e1ef57081add1a025e6817cc277ff0947b17",
+            "copy": "8df3ced8b64f974faeb423642dac50e25ff91deda889d56aa5ab62ee7b401451"
+        },
+        "core/format.ts": {
+            "source": "2e1b600bd7d2591e2ac232ed7b339bfe63ac82602b8374ce96ec1409833c5d88",
+            "copy": "ade1afe39872d55b5abc6b96ba021aa58c7f1cc15baf208f57e384d849f6646c"
+        },
+        "core/lang.ts": {
+            "source": "826af9c09a8bfb115e4476f3bd274b9a5a3546487677c0fbef0b577307c68d77",
+            "copy": "daa6c182cc48481438077afea84684eb28ba5d0c54c78f0ae524c940fdabd8b1"
+        },
+        "core/lru.ts": {
+            "source": "e74076c8d56a9f1b640272ea754f9bac0b2af151fa5dc22a84540cd93f88498d",
+            "copy": "68ca1122901af52a1f83c3d949cfed24dd42aa0e0b96ca36276aa00d974cdc23"
+        },
+        "core/words.ts": {
+            "source": "ad57c10df9f32e243a7f089f33e8db2ae4e70b9fde09408a08e0cbc49af635bd",
+            "copy": "aa28676a25fb178107d717351a9c952ba2987672fa522d83c8ff048552a2d767"
+        }
+    }
+}

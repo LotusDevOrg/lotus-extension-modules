@@ -11,7 +11,7 @@ body:
     attributes:
       label: Site
       description: Name and address.
-      placeholder: "Example: Telegram public channel pages, https://t.me/s/<channel>"
+      placeholder: "Example: Skylog, https://skylog.example"
     validations:
       required: true
   - type: checkboxes
@@ -22,37 +22,53 @@ body:
         - label: Posts
         - label: Profiles
         - label: Listings or sellers
-        - label: The page itself, as an entity (a "dns:" or "wd:" key)
+        - label: What the page is about, by the page's own link to its Wikidata item
   - type: textarea
     id: ids
     attributes:
-      label: Stable ids from addresses
-      description: For each kind of item, an example address and the id it gives. Ids come from addresses or the page's own links, never from text. A post id must be a number of at most 8 bytes.
+      label: The items' own links
+      description: For each kind of item, an example address of its own link in the page, and the ids in it. Ids come from addresses, never from text. A post id must be a number of at most 8 bytes. Say also whether a name in the address can change or be given to somebody else later, with a link to where the site says so, and whether its letter case matters. Say too if the page has a link to the item's author, and what tells these links from the links to other items (quotes, mentions). When a page has no link to its own item (a post's own page, often), say so too; there is no button there.
       placeholder: |
         https://example.com/@alice/123456 -> profile "alice", post "123456"
+        https://m.example.com/@alice/123456?ref=share -> the same
+        https://example.com/search?q=alice -> nothing
+    validations:
+      required: true
+  - type: textarea
+    id: name-check
+    attributes:
+      label: Does the site check the name in a link?
+      description: On some sites a link holds a name and a number, and the site opens the item by the number alone, whatever name is written. Swap the name in a real link and say whether the same item opens. If it does, the name in a link proves nothing, and the module also points at the author's own link in the item. Write "no name in the links" when that is the case.
+      placeholder: "Example: https://example.com/@bob/123456 opens the same post as https://example.com/@alice/123456: the name is not checked."
+    validations:
+      required: true
+  - type: input
+    id: id-shape
+    attributes:
+      label: Shape of the item id
+      description: What a post's id looks like. A plain RANK vote carries a post id of at most 8 bytes, so a number fits. A site whose ids have another form votes on profiles only, or on entities, today. Write "none" when only profiles or entities are voted on.
+      placeholder: "Example: a number of up to 19 digits; or 11 letters, digits, - and _; or none"
     validations:
       required: true
   - type: dropdown
     id: platform
     attributes:
       label: RANK platform
-      description: The platforms the Lotus node knows today. A site outside them votes on entities, or needs a new platform byte in the Lotus node first.
+      description: For a network that is not in the list, write the module with platform 'new:<id>' (doc/SITE-MODULES.md); the maintainers give the network its number with you. The links of nostr, poker and localbusiness cannot be read here yet, so a module for them cannot be tested. Choose the last line and say so.
       options:
+        - a network without a number (new:<id>)
         - twitter
-        - nostr
         - telegram
-        - poker
-        - localbusiness
         - entity
-        - none fits (needs a new platform)
+        - nostr, poker or localbusiness (not yet)
     validations:
       required: true
   - type: textarea
     id: matches
     attributes:
       label: Match patterns
-      description: The addresses the module runs on. They become host permissions of the extension; keep them as narrow as the site allows.
-      placeholder: "https://t.me/s/*"
+      description: The addresses the module runs on, on one site. They become host permissions of the extension; keep them as narrow as the site allows, and never every site of a shared host. For a network on many hosts (Mastodon), name one.
+      placeholder: "https://example.com/*"
     validations:
       required: true
   - type: textarea

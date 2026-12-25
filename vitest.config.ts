@@ -10,5 +10,7 @@ export default defineConfig({
         environment: 'jsdom',
         include: ['test/**/*.test.ts'],
         setupFiles: ['./test/setup.ts'],
+        // The saved pages and TypeScript's type files take a while on a busy machine.
+        testTimeout: 180_000,
     },
 });

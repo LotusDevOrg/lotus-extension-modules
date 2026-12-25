@@ -1,0 +1,406 @@
+[
+    {
+        "what": "Bob's post quotes the item, and the anchor is the whole post: the button would be at its end, below what Bob wrote",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"quote\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><p>text</p><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a></article>",
+        "anchor": "#post",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "Bob's post quotes the item, and the anchor is the whole post: at its start",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"quote\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><p>text</p><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a></article>",
+        "anchor": "#post",
+        "place": "prepend",
+        "button": false
+    },
+    {
+        "what": "Bob's post quotes the item, and the anchor is the whole post: after it",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"quote\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><p>text</p><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a></article>",
+        "anchor": "#post",
+        "place": "after",
+        "button": false
+    },
+    {
+        "what": "Bob's post quotes the item: in the quoted part",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"quote\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><p>text</p><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a></article>",
+        "anchor": "#quote",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "Bob's post quotes the item: next to the item's own link",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"quote\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><p>text</p><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a></article>",
+        "anchor": "#link",
+        "place": "after",
+        "button": true
+    },
+    {
+        "what": "Bob's post quotes the item: next to Bob's link",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"quote\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><p>text</p><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a></article>",
+        "anchor": "#other",
+        "place": "after",
+        "button": false
+    },
+    {
+        "what": "the item quotes Bob's post, and the anchor is the whole item: take a place nearer to its link",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"head\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><div id=\"quote\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"in-quote\"></i></div><i id=\"bar\"></i></article>",
+        "anchor": "#post",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "the item quotes Bob's post: beside its own link",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"head\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><div id=\"quote\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"in-quote\"></i></div><i id=\"bar\"></i></article>",
+        "anchor": "#head",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "the item quotes Bob's post: in a part of its own",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"head\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><div id=\"quote\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"in-quote\"></i></div><i id=\"bar\"></i></article>",
+        "anchor": "#bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "the item quotes Bob's post: in the quoted part",
+        "kind": "post",
+        "html": "<article id=\"post\"><div id=\"head\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></div><div id=\"quote\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"in-quote\"></i></div><i id=\"bar\"></i></article>",
+        "anchor": "#in-quote",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: at the start of the other one",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob",
+        "place": "prepend",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the item's own",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#alice-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "two posts, one after the other: after the whole other one",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob",
+        "place": "after",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: two levels deep in the other one",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></article><article id=\"bob\"><div><i id=\"deep\"></i></div><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a></article>",
+        "anchor": "#deep",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link is written without the site's name",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a></article><article id=\"bob\"><a id=\"other\" href=\"/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "the anchor holds the item's link and a link to somebody's profile",
+        "kind": "post",
+        "html": "<div id=\"box\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><a href=\"https://x.com/example_bob\">bob</a></div>",
+        "anchor": "#box",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "the anchor holds the item's link twice",
+        "kind": "post",
+        "html": "<div id=\"box\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><a href=\"https://x.com/example_alice/status/1?s=20\">1 h</a></div>",
+        "anchor": "#box",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a profile, and the anchor also holds somebody else's post",
+        "kind": "profile",
+        "html": "<div id=\"box\"><h2><a id=\"link\" href=\"https://x.com/example_alice\">alice</a></h2><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a></div>",
+        "anchor": "#box",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "a profile, and the anchor also holds one of its own posts",
+        "kind": "profile",
+        "html": "<div id=\"box\"><h2><a id=\"link\" href=\"https://x.com/example_alice\">alice</a></h2><a href=\"https://x.com/example_alice/status/1\">1 h</a></div>",
+        "anchor": "#box",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a profile, and the anchor also holds the link of somebody else's profile: a button, which is a known gap and no wish (a reviewer has to see it)",
+        "kind": "profile",
+        "html": "<div id=\"box\"><h2><a id=\"link\" href=\"https://x.com/example_alice\">alice</a></h2><a href=\"https://x.com/example_bob\">bob</a></div>",
+        "anchor": "#box",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link names no author",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"/i/web/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "platforms": [
+            "twitter"
+        ],
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link names no author, and has the item's number: whose it is, the address does not say",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"/i/web/status/1\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "platforms": [
+            "twitter"
+        ],
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link has a page of the site in the place of the author",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"/home/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link is http",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"http://x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link has a dot behind the host",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com./example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link is on another host of the site, with a dot behind it",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://mobile.x.com./example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "platforms": [
+            "twitter"
+        ],
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link is on a host below the site's",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://m.x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "platforms": [
+            "twitter"
+        ],
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link has a port",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com:8443/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link has a user name",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://user@x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link has a letter written with a percent sign",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/%73tatus/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link has a digit written with a percent sign",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/status/%32\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link has two slashes behind the host",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com//example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "platforms": [
+            "twitter"
+        ],
+        "button": false
+    },
+    {
+        "what": "two posts, one after the other: in the other one, whose link is written without a slash in front",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "a part without the item's link, that holds a tag that is a number: a doubt, so no button",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"/hashtag/2026\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "platforms": [
+            "twitter"
+        ],
+        "button": false
+    },
+    {
+        "what": "a part without the item's link, that holds a tag that begins with a number",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"/hashtag/100DaysOfCode\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a part without the item's link, that holds a tag",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"/hashtag/cats\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a part without the item's link, that holds a search",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"/search?q=1\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a part without the item's link, that holds a page of somebody whose name begins with a digit",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"/9example/followers\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a part without the item's link, that holds a link to the same page",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"#2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a part without the item's link, that holds another site's link",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://elsewhere.example/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a part without the item's link, that holds the item's own link, as http",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"http://x.com/example_alice/status/1\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a part without the item's link, that holds somebody's profile, as http",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"http://x.com/example_bob\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "a profile, and the button in a post whose link names no author",
+        "kind": "profile",
+        "html": "<h2><a id=\"link\" href=\"https://x.com/example_alice\">alice</a></h2><article id=\"bob\"><a id=\"other\" href=\"/i/web/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": false
+    },
+    {
+        "what": "a profile, and beside the button a tag that is a number, as in the text about a person",
+        "kind": "profile",
+        "html": "<h2><a id=\"link\" href=\"https://x.com/example_alice\">alice</a></h2><article id=\"bob\"><a id=\"other\" href=\"/hashtag/2026?src=hashtag_click\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#bob-bar",
+        "place": "append",
+        "button": true
+    },
+    {
+        "what": "after the whole item, which is the container: outside the item, and right above the next one",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#alice",
+        "place": "after",
+        "container": "#alice",
+        "button": false
+    },
+    {
+        "what": "after the last part of the item: inside it",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#alice-bar",
+        "place": "after",
+        "container": "#alice",
+        "button": true
+    },
+    {
+        "what": "after the whole item, and the container is the whole list: a button, which is a known gap and no wish (a reviewer has to see it)",
+        "kind": "post",
+        "html": "<article id=\"alice\"><a id=\"link\" href=\"https://x.com/example_alice/status/1\">1 h</a><i id=\"alice-bar\"></i></article><article id=\"bob\"><a id=\"other\" href=\"https://x.com/example_bob/status/2\">2 h</a><i id=\"bob-bar\"></i></article>",
+        "anchor": "#alice",
+        "place": "after",
+        "button": true
+    }
+]

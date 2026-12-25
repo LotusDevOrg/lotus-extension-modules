@@ -2,9 +2,16 @@
   "found": [
     {
       "kind": "post",
-      "key": "twitter/alice/1870000000000000031",
-      "place": "after",
-      "anchor": "span"
+      "profile": "example_alice",
+      "post": "1870000000000000031",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "after",
+        "anchor": "span"
+      }
     }
   ]
 }

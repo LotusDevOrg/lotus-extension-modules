@@ -7,50 +7,50 @@
 <div><main role="main"><div data-testid="primaryColumn"><section role="region">
  <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article">
   <!-- 1. A quoted post's date link comes first in the markup. -->
-  <div role="link" tabindex="0"><div data-testid="User-Name"><a href="/erin"><span>Erin</span></a><a href="/erin/status/1850000000000000009"><time>Oct 1</time></a></div></div>
-  <div data-testid="User-Name"><a href="/grace"><span>Grace</span></a><a href="/grace/status/1860000000000000011"><time>Nov 16</time></a></div>
+  <div role="link" tabindex="0"><div data-testid="User-Name"><a href="/example_erin"><span>Example_Erin</span></a><a href="/example_erin/status/1850000000000000009"><time>Jan 1</time></a></div></div>
+  <div data-testid="User-Name"><a href="/example_grace"><span>Example_Grace</span></a><a href="/example_grace/status/1860000000000000011"><time>Jan 1</time></a></div>
   <div data-testid="tweetText" lang="en"><span>Quote first</span></div>
   <div role="group"><div><button data-testid="reply"></button></div></div>
  </article></div>
  <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article">
   <!-- 2. Two link boxes: a card first, then a quoted post, both before the post's own link. -->
-  <div role="link" tabindex="0"><div data-testid="card.wrapper"><a href="https://t.co/abc">example.com</a></div></div>
-  <div role="link" tabindex="0"><div data-testid="User-Name"><a href="/erin"><span>Erin</span></a><a href="/erin/status/1850000000000000008"><time>Oct 1</time></a></div></div>
-  <div data-testid="User-Name"><a href="/henry"><span>Henry</span></a><a href="/henry/status/1860000000000000018"><time>Nov 16</time></a></div>
+  <div role="link" tabindex="0"><div data-testid="card.wrapper"><a href="https://example.com/abc">example.com</a></div></div>
+  <div role="link" tabindex="0"><div data-testid="User-Name"><a href="/example_erin"><span>Example_Erin</span></a><a href="/example_erin/status/1850000000000000008"><time>Jan 1</time></a></div></div>
+  <div data-testid="User-Name"><a href="/example_henry"><span>Example_Henry</span></a><a href="/example_henry/status/1860000000000000018"><time>Jan 1</time></a></div>
   <div role="group"><div><button data-testid="reply"></button></div></div>
  </article></div>
  <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article">
   <!-- 3. A link to another post in the text, and the post's own link outside its header row (no time element): no button. -->
-  <div data-testid="User-Name"><a href="/heidi"><span>Heidi</span></a></div>
-  <div data-testid="tweetText" lang="en"><span>see </span><a href="/mallory/status/1860000000000000099">x.com/mallory/status/1860000000000000099</a></div>
-  <a href="/heidi/status/1860000000000000012">Nov 15</a>
+  <div data-testid="User-Name"><a href="/example_heidi"><span>Example_Heidi</span></a></div>
+  <div data-testid="tweetText" lang="en"><span>see </span><a href="/example_mallory/status/1860000000000000099">x.com/example_mallory/status/1860000000000000099</a></div>
+  <a href="/example_heidi/status/1860000000000000012">Jan 1</a>
   <div role="group"><div><button data-testid="reply"></button></div></div>
  </article></div>
  <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article">
   <!-- 4. Two different posts' links, neither in a quote nor in the text: ambiguous, no button. -->
-  <div data-testid="User-Name"><a href="/ivan"><span>Ivan</span></a></div>
-  <a href="/ivan/status/1860000000000000013">one</a><a href="/ivan/status/1860000000000000014">two</a>
+  <div data-testid="User-Name"><a href="/example_ivan"><span>Example_Ivan</span></a></div>
+  <a href="/example_ivan/status/1860000000000000013">one</a><a href="/example_ivan/status/1860000000000000014">two</a>
   <div role="group"><div><button data-testid="reply"></button></div></div>
  </article></div>
  <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article">
   <!-- 5. The date link is not the author's: no button. -->
-  <div data-testid="User-Name"><a href="/judy"><span>Judy</span></a><a href="/mallory/status/1860000000000000015"><time>Nov 14</time></a></div>
+  <div data-testid="User-Name"><a href="/example_judy"><span>Example_Judy</span></a><a href="/example_mallory/status/1860000000000000015"><time>Jan 1</time></a></div>
   <div role="group"><div><button data-testid="reply"></button></div></div>
  </article></div>
  <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article">
   <!-- 6. A link to another site that looks like a post link: no button. -->
-  <div data-testid="User-Name"><a href="/kate"><span>Kate</span></a><a href="https://evil.example/kate/status/1860000000000000016"><time>Nov 13</time></a></div>
+  <div data-testid="User-Name"><a href="/example_kate"><span>Example_Kate</span></a><a href="https://evil.example/example_kate/status/1860000000000000016"><time>Jan 1</time></a></div>
   <div role="group"><div><button data-testid="reply"></button></div></div>
  </article></div>
  <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article">
   <!-- 7. An absolute twitter.com link is the post's own. -->
-  <div data-testid="User-Name"><a href="https://twitter.com/leo"><span>Leo</span></a><a href="https://twitter.com/leo/status/1860000000000000017"><time>Nov 12</time></a></div>
+  <div data-testid="User-Name"><a href="https://twitter.com/example_leo"><span>Example_Leo</span></a><a href="https://twitter.com/example_leo/status/1860000000000000017"><time>Jan 1</time></a></div>
   <div role="group"><div><button data-testid="reply"></button></div></div>
  </article></div>
  <div data-testid="cellInnerDiv"><article data-testid="tweet" role="article">
-  <!-- 8. An article inside the article comes first, with an actions bar of its own: the button goes in the outer post's bar. -->
-  <article data-testid="tweet" role="article"><div data-testid="User-Name"><a href="/erin"><span>Erin</span></a><a href="/erin/status/1850000000000000007"><time>Oct 1</time></a></div><div role="group"><div><button data-testid="reply"></button></div></div></article>
-  <div data-testid="User-Name"><a href="/mike"><span>Mike</span></a><a href="/mike/status/1860000000000000019"><time>Nov 11</time></a></div>
+  <!-- 8. An article inside the article comes first, with an actions bar of its own (marked data-lotus-inner for the test: not X's markup): the button goes in the outer post's bar. -->
+  <article data-testid="tweet" role="article"><div data-testid="User-Name"><a href="/example_erin"><span>Example_Erin</span></a><a href="/example_erin/status/1850000000000000007"><time>Jan 1</time></a></div><div role="group" data-lotus-inner="1"><div><button data-testid="reply"></button></div></div></article>
+  <div data-testid="User-Name"><a href="/example_mike"><span>Example_Mike</span></a><a href="/example_mike/status/1860000000000000019"><time>Jan 1</time></a></div>
   <div role="group"><div><button data-testid="reply"></button></div></div>
  </article></div>
 </section></div></main></div>

@@ -2,15 +2,25 @@
   "found": [
     {
       "kind": "post",
-      "key": "twitter/alice_lotus/1860000000000000001",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_lotus",
+      "post": "1860000000000000001",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     },
     {
       "kind": "profile",
-      "key": "twitter/alice_lotus",
-      "place": "append",
-      "anchor": "div[data-testid=\"UserName\"]"
+      "profile": "example_lotus",
+      "claimed": [],
+      "button": {
+        "place": "append",
+        "anchor": "div[data-testid=\"UserName\"]"
+      }
     }
   ]
 }
