@@ -15,11 +15,12 @@ repository alone, what comes next, and what you never need.
 | Where | What a contributor writes | State |
 |---|---|---|
 | **Browser extension**: buttons inside the network's own pages | A *site module*: a small TypeScript file that reads the page, with saved pages and tests. In this repository | **Works today**, on saved pages and in your own browser on the live site (below), for any network |
-| **Every app, from a link** (phones: Share or Paste; Lotus Desktop; the extension's popup) | A *network definition*: one data file that says which addresses of the site are posts and profiles and how their ids are formed, with test cases. No code | Comes next: the registry that holds these files is not published yet |
+| **Every app, from a link** (phones: Share or Paste; Lotus Desktop; the extension's popup) | A *network definition*: one data file that says which addresses of the site are posts and profiles and how their ids are formed, with test cases. No code | **Files can be written today**, in [lotus-networks](https://github.com/LotusDevOrg/lotus-networks). No released app reads them yet |
 | **Lotus Desktop**: the network as a tab in the app | A *social module*: a small sandboxed program that points at the items in a picture of the page | Comes after: its kit and example are not published yet |
 
-You can start with the first one now. The work is not lost for the two
-others: the hard part of all three is the same, and it is the part you do
+You can start with the first two now. This page is about the first; the
+second has a guide in its own repository. The work on one is not lost for
+the others: the hard part of all three is the same, and it is the part you do
 first (step 2 below).
 
 ## What works today
@@ -54,7 +55,7 @@ Before any code, write down for your network:
   address is accepted when the platform's votes already use it, as on X.
 - **Can the name in the address change, or be given to somebody else
   later? Where does the site say so?** Give the link to the site's help page.
-  [Your first module](../docs/first-module.md#3-find-the-ids) shows one site
+  [Your first module](../docs/first-module.md#3-find-the-link) shows one site
   where the address is enough (Ameba Blog) and one where it is not (Telegram).
 - **Example addresses and the ids they give.** Include the mobile site,
   addresses with tracking parameters, and addresses that must give
@@ -63,27 +64,35 @@ Before any code, write down for your network:
   name and a number, and the site opens the item by the number alone,
   whatever name is written. Try it: swap the name in a real link and see
   whether the same item opens. If it does, the name in a link proves
-  nothing, and the module must read the author from the item itself.
+  nothing, and the module must also point at the author's own link in the item
+  (`authorLink`).
 - **The item's number.** A plain RANK vote carries a post id of at most
   8 bytes. A numeric id fits. Say what the id looks like: a site whose
   post ids have another form votes on profiles only, or on entities, today.
 
 Put this in a **"New site module" issue** (the form asks these questions).
-The form also asks for the RANK platform: the Lotus node knows twitter,
-nostr, telegram, poker and localbusiness today. Pick the one that fits, or
-"entity", or "none fits". For a new network, a maintainer confirms the ids
-and assigns its number in the issue; that number is not yours to choose.
+The form also asks for the RANK platform: "a network without a number", or
+one of the few that have theirs. For a new network, a maintainer confirms the
+ids and assigns its number in the issue; that number is not yours to choose.
 
-You don't have to wait for the answer to write the module. Leave
-`sdk/index.ts` as it is: `npm run check` accepts a network that has no
-number, and says so in one line. Real votes on that network start only once
-a released Lotus node knows its number.
+You don't have to wait for the answer to write the module. Write
+`platform: 'new:<id>'` in it, with an id for the network (`'new:skylog'`):
+`npm run check` accepts it like any other. The playground says that the network
+has no number yet, and so does `npm run lint -- --release`
+([how it goes on](SITE-MODULES.md#a-network-that-has-no-number-yet)).
+Choose a name of its own: a definition whose name or id contains or imitates
+the name of a known network (`telegramofficial`, `te1egram`) is refused when it
+is proposed, and the maintainers give the number.
+Nothing in `sdk/` changes for a new network, `RANK_PLATFORMS` included. Real
+votes on that network start only once a released Lotus node knows its number.
 
 ### 3. Save pages
 
 Save a few pages of the site from your own browser: a page with several
 items, a single item's page, a profile, and pages where nothing can be
-voted on (login, an error, a missing account). Reduce and anonymise them as
+voted on (login, an error, a missing account). One of them has an item with a
+link to another item before its own link (a post that quotes or mentions
+another one): your module must not take it. Reduce and anonymise them as
 [`test/fixtures/README.md`](../test/fixtures/README.md) says: no real name,
 handle, id, text, date, count, picture, cookie or token stays in a saved
 page. They must be your own captures.
@@ -149,10 +158,11 @@ reviews the whole module.
   outside the project is finished. Until then your work is reviewed and
   merged here. This is said plainly so that nobody waits for a date that
   was not given.
-- **Phones and "vote on this link".** They will use the network definition
-  (the data file), from a registry that is not published yet. What you
-  wrote down in step 2 is exactly what that file holds: the addresses, the
-  ids, the test cases. Keep it.
+- **Phones and "vote on this link".** They will use the network definition,
+  the data file, of
+  [lotus-networks](https://github.com/LotusDevOrg/lotus-networks). You can
+  write it there today; no released app reads it yet. What you wrote down in
+  step 2 is what that file holds: the addresses, the ids, the test cases.
 - **Lotus Desktop tab.** It will use a social module of its own kind. Its
   kit is not published yet.
 

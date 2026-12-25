@@ -5,7 +5,7 @@
 // Those zeros are not a count, so the list of the networks the node knows
 // is read first (GET social/platforms) and a network outside it is said to
 // be unknown. No answer from the node is "not read", never zero.
-import type { Found } from 'lotus-site-sdk';
+import type { Found } from './runtime/modules/types';
 import { entityId } from './script';
 
 export type Target = Found['target'];

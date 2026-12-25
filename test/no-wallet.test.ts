@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { builtinModules } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
-import { devExtension } from '../scripts/dev-extension.mjs';
+import { checkNode, devExtension, manifestFor } from '../scripts/dev-extension.mjs';
 import { FILES, HEADER, LOCK_FILE, OWN, RUNTIME_DIR, checkRuntime, importsOf, problemsOf, publicCopy, tokensOf, withoutComments } from '../scripts/sync-runtime.mjs';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -35,7 +35,7 @@ const FILE_NAMES = /(wallet|vault|keystore|keyring|mnemonic|passphrase|secp256k1
 const NAMES = /\b(secp256k1|schnorr|ecdsa|mnemonic|bip39|bip32|xpriv|xprv|argon2|scrypt|pbkdf2|private_?key|secret_?key|seed_?phrase|sign_?(tx|transaction|message|hash|input)|broadcast_?tx|sendrawtransaction|vault|keystore)\b|chromewebstore\.googleapis|addons\.mozilla\.org\/api|AMO_JWT|CHROME_CLIENT_SECRET|REFRESH_TOKEN/i;
 
 /** Every package the tools may use; a new one is a decision, not a side effect. */
-const PACKAGES = ['@types/node', 'esbuild', 'jsdom', 'typescript', 'vite', 'vitest'];
+const PACKAGES = ['@types/node', 'esbuild', 'jsdom', 'tldts', 'typescript', 'vite', 'vitest', 'yaml'];
 const NODE = new Set([...builtinModules, ...builtinModules.map((m) => `node:${m}`)]);
 
 describe('no wallet code', () => {
@@ -49,7 +49,8 @@ describe('no wallet code', () => {
             const shipped = /^(src|sdk|harness|dev-extension|playground)\//.test(f) && f !== 'harness/fixtures.ts';
             for (const spec of importsOf(read(f))) {
                 const inside = spec?.startsWith('.') && !path.posix.normalize(path.posix.join(path.posix.dirname(f), spec)).startsWith('..');
-                if (inside || spec === 'lotus-site-sdk' || (spec === 'lotus-dev-module' && f.startsWith('dev-extension/'))) continue;
+                if (inside || spec === 'lotus-site-sdk') continue;
+                if (spec === 'tldts' && f === 'harness/description.mjs') continue; // not in the developer extension: see below
                 if (!shipped && spec && (NODE.has(spec) || PACKAGES.includes(spec.split('/')[0]))) continue;
                 bad.push(`${f}: ${spec}`);
             }
@@ -139,20 +140,22 @@ describe('the button files copied from the extension', () => {
 });
 
 describe('the developer extension', () => {
-    const own = ['api', 'background', 'content', 'item', 'networks', 'panel', 'scores', 'script'].map((f) => `dev-extension/${f}.ts`);
+    const own = ['adapter', 'api', 'background', 'content', 'item', 'networks', 'panel', 'scores', 'script'].map((f) => `dev-extension/${f}.ts`);
     const runtime = [...Object.keys(FILES), ...OWN].map((f) => `${RUNTIME_DIR}/${f}`);
-    const shared = ['harness/check.ts', 'harness/patterns.mjs', 'sdk/index.ts', 'sdk/wikipedia.ts'];
+    const shared = ['attributes.mjs', 'check.ts', 'description.mjs', 'entity.ts', 'networks.mjs', 'page-view.ts', 'plain.mjs', 'resolve.ts'].map((f) => `harness/${f}`).concat('sdk/index.ts', 'sdk/attributes.ts');
 
     for (const name of ['twitter', 'wikipedia']) {
         it(`${name}: holds only the files listed here, and asks for no permission`, async () => {
             const out = fs.mkdtempSync(path.join(os.tmpdir(), 'lotus-dev-out-'));
             try {
                 const { inputs, facts } = await devExtension({ module: name, out, log: () => {} });
-                const allowed = new Set([...own, ...runtime, ...shared, `src/modules/${name}.ts`, `lotus-dev:${name}`]);
+                const allowed = new Set([...own, ...runtime, ...shared, `src/modules/${name}.ts`, 'lotus-build-only:tldts']);
                 expect(inputs.filter((f) => !allowed.has(f))).toEqual([]);
+                // The list of shared domains is for the build: only its empty stand-in may be named.
+                expect(inputs.filter((f) => f.includes('node_modules'))).toEqual([]);
                 const manifest = (b: string) => JSON.parse(fs.readFileSync(path.join(out, b, 'manifest.json'), 'utf8'));
                 for (const b of ['chrome', 'firefox']) {
-                    expect(fs.readdirSync(path.join(out, b)).sort()).toEqual(['background.js', 'build.json', 'content.js', 'manifest.json']);
+                    expect(fs.readdirSync(path.join(out, b)).sort()).toEqual(['background.js', 'build.json', 'content.js', 'manifest.json', 'module.js']);
                     const m = manifest(b);
                     expect(m.permissions).toEqual([]);
                     expect(m.content_scripts.map((c: { matches: string[] }) => c.matches)).toEqual([facts.matches]);
@@ -170,15 +173,13 @@ describe('the developer extension', () => {
     }
 });
 
-it('the issue forms can be read: GitHub shows none of a form with an error', () => {
-    const DIR = '.github/ISSUE_TEMPLATE';
-    for (const f of fs.readdirSync(path.join(ROOT, DIR))) {
-        read(`${DIR}/${f}`).split('\n').forEach((line, i) => {
-            const text = /^[\s-]*[a-z_]+: (?!["'|>])(.+)$/.exec(line)?.[1];
-            // YAML takes ": " in a text without quotes for a new field, and " #" for a comment.
-            if (text) expect(text, `${f}:${i + 1}`).not.toMatch(/: | #|:$/);
-        });
-    }
+it('the node: https, or one on this machine, and nothing wider than its host', () => {
+    for (const node of ['https://lotusia.network', 'https://node.example:8443', 'http://127.0.0.1:7123', 'http://localhost:7123']) expect(checkNode(node), node).toBe(node);
+    for (const node of ['http://node.example', 'http://192.168.1.4:80', 'http://127.0.0.1.node.example', 'http://user@127.0.0.1:7123', 'https://node.example/', 'https://node.example/api', 'http://127.0.0.1:7123/', 'ftp://127.0.0.1', 'node.example', '']) expect(() => checkNode(node), node).toThrow(/--node/);
+    const facts = { exportName: 'demo', id: 'demo', label: 'Demo', platform: 'new:demo', origins: ['https://example.com'], matches: ['https://example.com/*'] };
+    const m = manifestFor('firefox', facts, 'http://127.0.0.1:7123') as { host_permissions: string[]; content_security_policy: { extension_pages: string } };
+    expect(m.host_permissions).toEqual(['https://example.com/*', 'http://127.0.0.1/*']);
+    expect(m.content_security_policy.extension_pages).toMatch(/connect-src 'self' http:\/\/127\.0\.0\.1:7123$/);
 });
 
 describe('the workflows on GitHub', () => {

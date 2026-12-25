@@ -1,5 +1,17 @@
 {
   "found": [
-    { "kind": "post", "key": "twitter/example_carol/1860000000000000022", "place": "append", "anchor": "div[role=\"group\"]" }
+    {
+      "kind": "post",
+      "profile": "example_carol",
+      "post": "1860000000000000022",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
+    }
   ]
 }

@@ -2,10 +2,11 @@
 
 Site modules for the Lotus browser extension. This repository is not the
 extension itself: it holds the small pieces of code that read a web site's
-pages, with their tests. A site module teaches the extension one web site: where the posts, profiles or pages a RANK vote can
-be on are, the stable id of each, and where a small vote button fits. The
-extension does everything else (the button, the score, the vote, the
-wallet, the signing); a module only reads the page.
+pages, with their tests. A site module teaches the extension one web site:
+where the posts, profiles or pages a RANK vote can be on are, which link is
+each one's own, and where a small vote button fits. The extension does
+everything else (the button, the score, the vote, the wallet, the signing);
+a module only reads the page.
 
 New here? Start with [Add a new social network to Lotus](doc/ADD-A-NETWORK.md).
 
@@ -19,11 +20,12 @@ This repository holds:
 | `test/` | the tests: every module on every saved page (`contract.test.ts`), one file per site |
 | `harness/` | the checks and the saved-page loader the tests and the playground use |
 | `playground/` | a page that shows a saved page with a mark where each button would go |
-| `doc/ADD-A-NETWORK.md` | where to start: adding a network, step by step |
+| `doc/ADD-A-NETWORK.md` | where to start with a new network, step by step |
 | `docs/first-module.md` | from a clone to a working button |
 | `dev-extension/` | the developer extension: a module in the real buttons, on the live site, with simulated votes |
 | `doc/SITE-MODULES.md` | the interface and the rules |
-| `SECURITY.md` | what stands between a module and harm, and how to report a vulnerability |
+| `doc/MIGRATE-1-TO-2.md` | a module of version 1 of the interface, before and after |
+| `SECURITY.md` | what keeps a module from doing harm, and how to report a vulnerability |
 
 The extension itself (wallet, browser node, signing) is not in this
 repository. It is built from the Lotus sources, with the modules of this
@@ -46,7 +48,6 @@ npm run lint        # source rules: a module only reads the page
 npm run typecheck   # tsc, strict
 npm test            # vitest: modules on saved pages, the harness, the lint rules
 npm run playground  # dist/playground/index.html
-npm run networks    # a notice for a module whose network has no number yet
 npm run check       # all of the above
 npm run test:browser  # the developer extension in Chrome and Firefox, on saved pages (the browsers it finds)
 npm run test:guide    # docs/first-module.md, followed step by step (slow)
@@ -54,14 +55,14 @@ npm run test:guide    # docs/first-module.md, followed step by step (slow)
 
 ## Playground
 
-`npm run playground` writes one file, `dist/playground/index.html`. Open it
-in Chrome or Firefox (from disk, no server needed). Choose a saved page and
-a module: the page shows a mark ▲▼ *n* where each button would go and a
-dashed outline around each item, with the list of items found and the
-checks of `harness/check.ts`. "Open a saved page…" loads a page you saved
-yourself. The page shown runs none of its scripts (sandboxed frame) and
-loads nothing (the playground's Content-Security-Policy; the browser console
-lists what it blocked).
+`npm run playground` checks the modules (`npm run lint`) and writes one file,
+`dist/playground/index.html`. Open it in Chrome or Firefox (from disk, no
+server needed). Choose a saved page and a module: the page shows a mark ▲▼ *n*
+where each button would go, a dashed outline around each item and a full blue
+one around the link the vote is on, with the list of items found and the checks
+of `harness/check.ts`. "Open a saved page…" loads a page you saved yourself. The
+page shown runs none of its scripts (sandboxed frame) and loads nothing (the
+playground's Content-Security-Policy; the browser console lists what it blocked).
 
 ## Trying a module in the browser
 

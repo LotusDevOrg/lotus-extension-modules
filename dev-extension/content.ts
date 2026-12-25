@@ -2,16 +2,20 @@
 // The content script of the developer extension: the module being
 // developed, the extension's real button runtime (./runtime), and answers
 // to the runtime's messages that simulate a vote instead of making one.
-import type { Found, SiteModule } from 'lotus-site-sdk';
-import mod from 'lotus-dev-module';
-import { checkModule, checkScan, networkNotice } from '../harness/check';
+import type { SiteModule } from 'lotus-site-sdk';
+import { isNewNetwork, newNetworkNotice } from '../harness/networks.mjs';
+import { buttonModule, type Shown } from './adapter';
 import { api } from './api';
-import { itemNow, linkFromIds, linkOnPage } from './item';
+import { itemNow, linkFromIds } from './item';
 import { networkOf } from './networks';
 import { PANEL_TAG, Panel, type Row, type VoteView } from './panel';
 import { ContentRuntime, HOST_ATTR } from './runtime/content/runtime';
-import { keyOf, scoreText, type Score, type Target } from './scores';
+import { keyOf, scoreText, viewOf, type Score, type Target } from './scores';
 import { voteScript, type VoteScript } from './script';
+
+// The module comes before this script, as a script of its own (module.js, built by scripts/module-script.mjs).
+const mod = (globalThis as { __LOTUS_DEV_MODULE__?: SiteModule }).__LOTUS_DEV_MODULE__ as SiteModule;
+if (!mod) throw new Error('[Lotus developer extension] The module stopped when it was loaded: the message above says where.');
 
 /** What the node reads in a script (POST social/decode). */
 type Decoded = Record<string, unknown>;
@@ -47,31 +51,14 @@ function status(): void {
 }
 
 // ── The module, watched ─────────────────────────────────────────────────
-for (const p of checkModule(mod)) problem(p);
-const notice = networkNotice(mod);
+// (What the module says of itself was checked by the build: scripts/module-facts.mjs.)
+const notice = newNetworkNotice(mod.platform);
 if (notice) problem(notice);
 
-const isElement = (x: unknown): x is Element => x instanceof Element;
+const watched = buttonModule(mod, document, problem);
 
-/** Run a scan of the module: an error is shown, not thrown, and every item is checked. */
-function checked(what: string, scan: () => Found[]): Found[] {
-    let found: Found[];
-    try {
-        found = scan();
-        for (const p of checkScan(mod, found, document)) problem(p);
-    } catch (e) {
-        problem(`${what} threw: ${say(e)}`, e);
-        return [];
-    }
-    return found.filter((f) => f && f.target && isElement(f.anchor) && isElement(f.container));
-}
-
-const watched: SiteModule = {
-    ...mod,
-    scan: (root, url) => checked('scan', () => mod.scan(root, url)),
-    ...(mod.scanItem ? { scanItem: (el: Element, url: URL) => checked('scanItem', () => [mod.scanItem!(el, url)].filter((f) => f !== null))[0] ?? null } : {}),
-    ...(mod.scanPage ? { scanPage: (doc: Document, url: URL) => checked('scanPage', () => mod.scanPage!(doc, url)) } : {}),
-};
+/** No number for this network yet (adapter.ts): its links are not targets. */
+const open = (t: Target): boolean => isNewNetwork(t.platform);
 
 // ── A vote ──────────────────────────────────────────────────────────────
 // The button of the last click: the runtime's message names the target, not the element.
@@ -88,10 +75,10 @@ async function simulate(target: Target, direction: 'for' | 'against'): Promise<v
     const host = clicked?.getAttribute(HOST_ATTR) === key ? clicked : document.querySelector(`[${HOST_ATTR}="${CSS.escape(key)}"]`);
     const warnings: VoteView['warnings'] = [];
 
-    let found: Found | null = null;
+    let found: Shown | null = null;
     if (host) {
         try {
-            const now = itemNow(mod, document, page(), host, key);
+            const now = itemNow(watched, document, page(), host, key);
             if (now.state === 'same') found = now.found;
             else if (now.state === 'changed') {
                 warnings.push({ title: 'Wrong item', text: `This button was drawn for ${key}, and the page now shows ${keyOf(now.found.target)} in its place. The site put another item into the same element.` });
@@ -101,11 +88,24 @@ async function simulate(target: Target, direction: 'for' | 'against'): Promise<v
         }
     }
 
+    if (open(target)) {
+        const rows: Row[] = [
+            { name: 'Network', value: target.platform },
+            { name: 'Item', value: found?.kind ?? 'item' },
+            { name: 'Link', value: panel.link(target.platform === 'entity' ? target.key : target.profile) },
+            { name: 'Target', value: 'none yet. The buttons and the link work; what a vote on this link is on needs the rules of this network, and the network a number: ask for them in an issue.' },
+            { name: 'Score now', value: 'none: the network is not known yet' },
+        ];
+        panel.vote({ direction, warnings, rows });
+        console.info('[Lotus developer extension] simulated vote', { direction, target: null, link: rows[2].value });
+        return;
+    }
+
     const network = target.platform === 'entity' ? undefined : networkOf(target.platform);
     if (network && target.platform !== 'entity' && !network.profile.test(target.profile)) {
         warnings.push({ title: 'Not an id votes on this network use', text: `"${target.profile}" should be ${network.profileIs}.` });
     }
-    const { href: own, note } = found ? linkOnPage(found, page()) : { href: '', note: 'none shown: the module finds no item here now' };
+    const own = found?.link ?? '';
     const byIds = linkFromIds(target);
     let script: VoteScript | null = null;
     let score = 'asking the node…';
@@ -121,9 +121,10 @@ async function simulate(target: Target, direction: 'for' | 'against'): Promise<v
             rows.push({ name: 'Profile', value: panel.el('code', '', target.profile) });
             if (target.post !== undefined) rows.push({ name: 'Post', value: panel.el('code', '', target.post) });
         }
-        rows.push({ name: 'Link', value: own ? panel.link(own) : note });
-        if (own && note) rows.push({ name: 'About this link', value: note });
-        if (byIds && own !== byIds) rows.push({ name: 'Link by ids', value: panel.link(byIds) });
+        if (found?.author) rows.push({ name: 'Author', value: found.author === 'read_from_page' ? "read from the page: the author's own link names the same one" : 'only as the link writes it: the site does not check it' });
+        rows.push({ name: 'Link', value: own || byIds ? panel.link(own || byIds) : 'none: the module finds no item here now' });
+        if (own && byIds && own !== byIds) rows.push({ name: 'Link by ids', value: panel.link(byIds) });
+        rows.push({ name: 'Read by', value: "the extension, from the address of the item's own link and the rules of this network; the module only points at the link" });
         rows.push({ name: 'Score now', value: score });
         if (script) rows.push({ name: 'Script', value: panel.script(script.hex, script.parts) }, { name: 'Read back', value: readBack });
         return { direction, warnings, rows };
@@ -162,7 +163,13 @@ let push: (msg: unknown) => void = () => {};
 async function send(msg: unknown): Promise<unknown> {
     const m = msg as { t: string; target?: Target; sentiment?: string };
     if (m.t === 'cs:hello') return { enabled: true, quick: false, live: true };
-    if (m.t === 'cs:scores') return api.runtime.sendMessage(msg);
+    if (m.t === 'cs:scores') {
+        const asked = (msg as { targets?: Target[] }).targets ?? [];
+        const read = asked.filter((t) => !open(t));
+        const none = Object.fromEntries(asked.filter(open).map((t) => [keyOf(t), viewOf({ state: 'unknown-network' }, Date.now())]));
+        const r = read.length ? ((await api.runtime.sendMessage({ ...m, targets: read })) as { scores?: Record<string, unknown> } | null) : { scores: {} };
+        return r && { scores: { ...r.scores, ...none } };
+    }
     if (m.t === 'cs:vote' && m.target) {
         const target = m.target;
         simulate(target, m.sentiment === 'negative' ? 'against' : 'for').catch((e: unknown) => problem(`the simulated vote failed: ${say(e)}`, e));

@@ -2,27 +2,55 @@
   "found": [
     {
       "kind": "post",
-      "key": "twitter/example_lotus/1860000000000000001",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_lotus",
+      "post": "1860000000000000001",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     },
     {
       "kind": "post",
-      "key": "twitter/example_carol/1860000000000000002",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_carol",
+      "post": "1860000000000000002",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     },
     {
       "kind": "post",
-      "key": "twitter/example_dave/1860000000000000003",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_dave",
+      "post": "1860000000000000003",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     },
     {
       "kind": "post",
-      "key": "twitter/example_frank/1860000000000000004",
-      "place": "after",
-      "anchor": "div[data-testid=\"User-Name\"]"
+      "profile": "example_frank",
+      "post": "1860000000000000004",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "after",
+        "anchor": "div[data-testid=\"User-Name\"]"
+      }
     }
   ]
 }

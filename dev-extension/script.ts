@@ -7,8 +7,8 @@
 // X handles are padded on the left with zero bytes to 16 bytes. The profile
 // of an entity is its id: SHA-256 of "lotus-entity-v1", a zero byte and the
 // key, the first 16 bytes in base32.
-// TEMPORARY for networks other than entities: see networks.ts.
-import type { Found } from 'lotus-site-sdk';
+// STOPGAP for networks other than entities: see networks.ts.
+import type { Found } from './runtime/modules/types';
 import { ENTITY_NUMBER, networkOf } from './networks';
 
 export type Direction = 'for' | 'against';

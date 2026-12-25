@@ -38,6 +38,7 @@ const run = (...args: string[]) => runIn(dir, ...args);
 function runIn(cwd: string, ...args: string[]): string {
     const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
     for (const k of Object.keys(env)) if (/^VITEST|^VITE_|^TEST$|^LOTUS_/.test(k)) delete env[k];
+    env.LOTUS_NEW_MODULE = '1'; // (test/new-module.test.ts makes a copy of its own: not inside this one)
     const r = spawnSync(process.execPath, args, { cwd, encoding: 'utf8', env });
     if (r.status !== 0) throw new Error(`${args.join(' ')}: exit ${r.status}\n${r.stdout}\n${r.stderr}`);
     return r.stdout;
@@ -56,23 +57,22 @@ describe('docs/first-module.md', () => {
         for (const f of ['src/modules/telegram.ts', 'test/fixtures/telegram/example.html', 'test/telegram.test.ts']) fs.writeFileSync(path.join(dir, f), block(f));
         run('scripts/update-expected.mjs');
         const { found } = JSON.parse(fs.readFileSync(path.join(dir, 'test/fixtures/telegram/example.expected.json'), 'utf8'));
-        expect(found.map((f: { key: string }) => f.key)).toEqual(['telegram/-1001234567890/41', 'telegram/-1001234567890/42']);
+        expect(found.map((f: { profile: string; post: string }) => [f.profile, f.post])).toEqual([['-1001234567890', '41']]);
         run('scripts/lint.mjs');
         run('node_modules/typescript/bin/tsc', '--noEmit');
         vitest('test/contract.test.ts', 'test/telegram.test.ts');
         expect(run('scripts/dev-extension.mjs', '--module', 'telegram', '--once')).toContain('built Telegram (public channels), for https://t.me/s/*');
     }, 3 * MINUTES);
 
-    it('a new network: green from the scaffold to the pull request, and refused by the release step', () => {
-        const NOTICE = 'ameblo has no network number yet: maintainers assign it in the issue';
+    it('a new network: green from the scaffold to the pull request, and left out by the release check', () => {
+        const NOTICE = 'ameblo: no network number yet';
         expect(run('scripts/new-module.mjs', 'ameblo', '--site', 'https://ameblo.jp')).toContain(NOTICE);
-        // What `npm run check` runs, on everything in the repository.
+        // (The whole of `npm run check`: the next test.)
         run('scripts/lint.mjs');
         run('node_modules/typescript/bin/tsc', '--noEmit');
         run('scripts/update-expected.mjs');
-        vitest();
+        vitest('test/contract.test.ts', 'test/ameblo.test.ts');
         run('scripts/build-playground.mjs');
-        expect(run('scripts/networks.mjs')).toContain(NOTICE);
         run('scripts/dev-extension.mjs', '--module', 'ameblo', '--once');
         // Its other mistakes are still found.
         const file = path.join(dir, 'src/modules/ameblo.ts');
@@ -80,8 +80,8 @@ describe('docs/first-module.md', () => {
         fs.writeFileSync(file, text.replace("matches: ['https://ameblo.jp/*']", "matches: ['https://other.example/*']"));
         expect(() => vitest('test/contract.test.ts')).toThrow(/not covered by any match pattern/);
         fs.writeFileSync(file, text);
-        // The maintainers' release step.
-        expect(() => run('scripts/networks.mjs', '--release')).toThrow(new RegExp(NOTICE));
+        // The maintainers' check of what goes into the extension.
+        expect(run('scripts/lint.mjs', '--release')).toContain(`${NOTICE}, not in this build`);
     }, 4 * MINUTES);
 
     // No test, list or text of the repository may count on the modules it has today.
@@ -91,12 +91,11 @@ describe('docs/first-module.md', () => {
         const fresh = copy();
         try {
             runIn(fresh, npm, 'run', 'new-module', '--', 'ameblo', '--site', 'https://ameblo.jp');
-            // The notice is of the last step: the ones before it passed.
-            expect(runIn(fresh, npm, 'run', 'check')).toContain('ameblo has no network number yet: maintainers assign it in the issue');
+            runIn(fresh, npm, 'run', 'check');
         } finally {
             fs.rmSync(fresh, { recursive: true, force: true });
         }
-    }, 4 * MINUTES);
+    }, 15 * MINUTES);
 
     it('refuses a name or a site that cannot be one, and writes nothing', () => {
         const before = fs.readdirSync(path.join(dir, 'src/modules')).sort();

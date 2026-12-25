@@ -8,8 +8,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ID_RE, ORIGIN_RE, noNumber } from '../harness/patterns.mjs';
-import { platforms } from './networks.mjs';
+import { descriptionProblems } from '../harness/description.mjs';
+import { NUMBERED, SITES, newNetworkNotice } from '../harness/networks.mjs';
+import { plainText } from '../harness/plain.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -18,58 +19,67 @@ export class NewModuleError extends Error {}
 /** Names a constant of a module file cannot have. */
 const RESERVED = /^(await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|false|finally|for|function|if|implements|import|in|instanceof|interface|let|new|null|package|private|protected|public|return|static|super|switch|this|throw|true|try|typeof|var|void|while|with|yield)$/;
 
-const moduleText = ({ id, constant, label, site, numbered, platform }) => `// SPDX-License-Identifier: MIT
-// ${label}: what can be voted on here, and where its ids come from.
+/** The made-up post of a new page, for the networks whose links harness/resolve.ts reads (READABLE, harness/networks.mjs), and for a new one. */
+const POSTS = {
+    twitter: { href: '/example/status/42', path: String.raw`/^\/[A-Za-z0-9_]{1,15}\/status\/[1-9][0-9]{0,18}$/`, wrong: '/example/likes', other: '/example/status/43', expected: { kind: 'post', profile: 'example', post: '42', claimed: ['profile'], author: 'as_written' } },
+    telegram: { href: '/c/1234567890/42', path: String.raw`/^\/c\/[1-9][0-9]{9}\/[1-9][0-9]{0,18}$/`, wrong: '/c/a-name/42', other: '/c/1234567890/43', expected: { kind: 'message', profile: '-1001234567890', post: '42', claimed: [] } },
+};
+const NEW_POST = { href: '/1001/42', path: String.raw`/^\/[1-9][0-9]{0,18}\/[1-9][0-9]{0,18}$/`, wrong: '/a-name/42', other: '/1001/43' };
+
+const moduleText = ({ id, constant, label, site, isNew, platform, post }) => `// SPDX-License-Identifier: MIT
+// ${label}: what can be voted on here, and the link that leads to it.
 //
 // Started by \`npm run new-module\` for a made-up page
 // (test/fixtures/${id}/example.html): change every line marked TODO.
-import type { Found, ${numbered ? '' : 'RankPlatform, '}SiteModule } from 'lotus-site-sdk';
+import { SDK_VERSION, type Found, type Page, type PageElement, type SiteModule } from 'lotus-site-sdk';
+
+const SITE = '${site}';
 
 /** TODO: the element that holds one post. */
 const POST = 'article';
 
-/** TODO: the address of a post, here /<profile number>/<post number>. */
-const POST_PATH = /^\\/([1-9][0-9]{0,18})\\/([1-9][0-9]{0,18})\\/?$/;
+/** TODO: in it, the post's own link. This one (a link with the date in it) fits the made-up page: docs/first-module.md, step 3, shows how to find yours. */
+const OWN_LINK = 'a[href]:has(time)';
+
+/** TODO: the address of a post, here ${post.href}. */
+const POST_PATH = ${post.path};
 
 /** The post an element is, or null. When the page does not say which post it is: null, never a guess. */
-function postOf(el: Element, url: URL): Found | null {
-    // The post's own link: its ids are in the address, not in the text.
-    // TODO: 'a[href]:has(time)' fits the made-up page. Find the selector of your site: docs/first-module.md, step 3.
-    const links = el.querySelectorAll('a[href]:has(time)');
+function postOf(el: PageElement): Found | null {
+    const links = el.querySelectorAll(OWN_LINK);
     if (links.length !== 1) return null;
     const link = links[0];
-    const address = new URL(link.getAttribute('href') || '', url);
-    const ids = POST_PATH.exec(address.pathname);
-    if (address.origin !== '${site}' || !ids) return null;
+    const address = new URL(link.getAttribute('href') ?? '', SITE);
+    if (address.origin !== SITE || !POST_PATH.test(address.pathname)) return null;
     return {
         kind: 'post',
-        target: { platform: ${platform}, profile: ids[1], post: ids[2] },
+        link, // what is voted on: the extension reads it from this link's address
         anchor: link, // the button goes...
         place: 'after', // ...after this element
         container: el,
-        label: \`profile \${ids[1]} · post \${ids[2]}\`,
     };
 }
 
 export const ${constant}: SiteModule = {
+    sdk: SDK_VERSION,
     id: '${id}',
     label: '${label}',
-    platform: ${platform},${numbered ? '' : ' // no number yet: maintainers assign it in the issue (CONTRIBUTING.md)'}
+    platform: '${platform}',${isNew ? ' // a network without a number yet: doc/SITE-MODULES.md' : ''}
     origins: ['${site}'],
     matches: ['${site}/*'], // TODO: only the pages that need it
     itemSelector: POST,
 
-    scan(root: ParentNode, url: URL): Found[] {
-        return [...root.querySelectorAll(POST)].map((el) => postOf(el, url)).filter((f) => f !== null);
+    scan(page: Page): Found[] {
+        return page.querySelectorAll(POST).map((el) => postOf(el)).filter((f) => f !== null);
     },
 
-    scanItem(el: Element, url: URL): Found | null {
-        return postOf(el, url);
+    scanItem(el: PageElement): Found | null {
+        return postOf(el);
     },
 };
 `;
 
-const pageText = ({ label, site }) => `<!doctype html>
+const pageText = ({ label, site, post }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -78,48 +88,52 @@ const pageText = ({ label, site }) => `<!doctype html>
 </head>
 <body>
 <main>
-<article><h2>An example post</h2><p>Text.</p><a href="/1001/42"><time>1h</time></a></article>
+<article><h2>An example post</h2><p>Text.</p><a href="${post.href}"><time>1h</time></a></article>
 <article><h2>A post without a link of its own</h2><p>No button here.</p></article>
 </main>
 </body>
 </html>
 `;
 
-const expectedText = ({ id }) => JSON.stringify({ found: [{ kind: 'post', key: `${id}/1001/42`, place: 'after', anchor: 'a' }] }, null, 2) + '\n';
+const expectedText = ({ site, post }) => JSON.stringify({ found: [{ ...(post.expected ?? { kind: 'post', link: site + post.href }), button: { place: 'after', anchor: 'a' } }] }, null, 2) + '\n';
 
-const testText = ({ id, constant, site }) => `// SPDX-License-Identifier: MIT
+const testText = ({ id, constant, site, post }) => `// SPDX-License-Identifier: MIT
 // ${id}: the cases of this site. Every saved page of test/fixtures/${id}/ is
 // checked by test/contract.test.ts.
 import { describe, expect, it } from 'vitest';
-import { keyOf } from '../harness/check';
+import { scanPage } from '../harness/check';
+import { elementOf } from '../harness/page-view';
 import { ${constant} } from '../src/modules/${id}';
 
 const URL_ = new URL('${site}/home');
-const keys = (html: string) => ${constant}.scan(new DOMParser().parseFromString(html, 'text/html'), URL_).map(keyOf);
+/** The links the module points at. */
+const links = (html: string) => scanPage(${constant}, new DOMParser().parseFromString(html, 'text/html'), URL_).map((f) => elementOf(f.link)?.getAttribute('href'));
 
 describe('${id}', () => {
-    it('a post, by the numbers of its own link', () => {
-        expect(keys('<article><a href="/1001/42"><time>1h</time></a></article>')).toEqual(['${id}/1001/42']);
+    it('a post, by its own link', () => {
+        expect(links('<article><a href="${post.href}"><time>1h</time></a></article>')).toEqual(['${post.href}']);
     });
 
     it('no button when the page does not say which post it is', () => {
-        expect(keys('<article><p>no link</p></article>')).toEqual([]);
-        expect(keys('<article><a href="/a-name/42"><time>1h</time></a></article>')).toEqual([]);
-        expect(keys('<article><a href="https://other.example/1001/42"><time>1h</time></a></article>')).toEqual([]);
-        expect(keys('<article><a href="/1001/42"><time>1h</time></a><a href="/1002/43"><time>2h</time></a></article>')).toEqual([]);
+        expect(links('<article><p>no link</p></article>')).toEqual([]);
+        expect(links('<article><a href="${post.wrong}"><time>1h</time></a></article>')).toEqual([]);
+        expect(links('<article><a href="https://other.example${post.href}"><time>1h</time></a></article>')).toEqual([]);
+        expect(links('<article><a href="${post.href}"><time>1h</time></a><a href="${post.other}"><time>2h</time></a></article>')).toEqual([]);
     });
 });
 `;
 
-/** Write the files of a new module. Returns their paths. */
-export function newModule(name, site = 'https://example.com', dir = root) {
-    if (!ID_RE.test(name) || name.endsWith('-') || name.includes('--') || name === 'index') throw new NewModuleError(`"${name}": lower case letters, digits and "-", 2 to 32 characters, like "my-network"`);
-    if (!ORIGIN_RE.test(site)) throw new NewModuleError(`--site ${site}: https://<host>, no path`);
+/** Write the files of a new module. Returns their paths, and whether its network is a new one. */
+export function newModule(name, site = `https://${NUMBERED.includes(name) && SITES[name] ? SITES[name][0] : 'example.com'}`, dir = root) {
     const camel = name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
     const constant = RESERVED.test(camel) ? `${camel}Module` : camel;
-    const label = name[0].toUpperCase() + name.slice(1);
-    const numbered = platforms(dir).includes(name);
-    const o = { id: name, constant, label, site, numbered, platform: numbered ? `'${name}'` : `'${name}' as RankPlatform` };
+    const label = name.slice(0, 1).toUpperCase() + name.slice(1);
+    const isNew = !NUMBERED.includes(name);
+    const platform = isNew ? `new:${name}` : name;
+    const problems = descriptionProblems({ id: name, label, platform, origins: [site], matches: [`${site}/*`], has: ['scan', 'scanItem', 'itemSelector'] }).map(([, why]) => why);
+    if (name === 'index') problems.push('"index" is the list of the modules: choose another name');
+    if (problems.length) throw new NewModuleError(plainText([...new Set(problems)].join('\n')));
+    const o = { id: name, constant, label, site, isNew, platform, post: isNew ? NEW_POST : POSTS[name] };
     const files = {
         [`src/modules/${name}.ts`]: moduleText(o),
         [`test/fixtures/${name}/example.html`]: pageText(o),
@@ -129,16 +143,16 @@ export function newModule(name, site = 'https://example.com', dir = root) {
     for (const f of Object.keys(files)) if (fs.existsSync(path.join(dir, f))) throw new NewModuleError(`${f} exists already; nothing written`);
     const index = path.join(dir, 'src/modules/index.ts');
     const before = fs.readFileSync(index, 'utf8');
-    const list = /^export const MODULES: SiteModule\[\] = \[([^\]]*)\];$/m;
+    const list = /^export const MODULES: readonly SiteModule\[\] = \[([^\]]*)\];$/m;
     const lastImport = /^import type \{ SiteModule \} from 'lotus-site-sdk';$/m;
     if (!list.test(before) || !lastImport.test(before)) throw new NewModuleError('src/modules/index.ts: the list MODULES is not where it was; nothing written');
-    const after = before.replace(lastImport, (m) => `import { ${constant} } from './${name}';\n${m}`).replace(list, (_, l) => `export const MODULES: SiteModule[] = [${l}, ${constant}];`);
+    const after = before.replace(lastImport, (m) => `import { ${constant} } from './${name}';\n${m}`).replace(list, (_, l) => `export const MODULES: readonly SiteModule[] = [${l}, ${constant}];`);
     for (const [f, text] of Object.entries(files)) {
         fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
         fs.writeFileSync(path.join(dir, f), text);
     }
     fs.writeFileSync(index, after);
-    return { files: Object.keys(files), numbered };
+    return { files: Object.keys(files), isNew };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
@@ -147,16 +161,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const site = at < 0 ? undefined : args.splice(at, 2)[1];
     try {
         if (args.length !== 1) throw new NewModuleError('npm run new-module -- <name> [--site https://<host>]');
-        const { files, numbered } = newModule(args[0], site);
+        const { files, isNew } = newModule(args[0], site);
         console.log(`Written:\n${files.map((f) => `  ${f}`).join('\n')}\n  src/modules/index.ts (added to the list)
 
 Next:
   npm test                                        the module on its made-up page
-  npm run dev:extension -- --module ${args[0]}    the module in real buttons, on the live site${numbered ? '' : `
+  npm run dev:extension -- --module ${args[0]}    the module in real buttons, on the live site${isNew ? `
 
-Notice: ${noNumber(args[0])}
-(CONTRIBUTING.md). Until then the module is built, tested and merged like any other; the extension
-takes it once the number is there.`}`);
+Notice: ${newNetworkNotice(`new:${args[0]}`)}. Until then the module is built, tested
+and merged like any other, and the extension leaves it out (doc/SITE-MODULES.md).` : ''}`);
     } catch (e) {
         console.error(e instanceof NewModuleError ? e.message : e);
         process.exit(1);

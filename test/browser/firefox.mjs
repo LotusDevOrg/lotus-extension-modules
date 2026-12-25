@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { sleep, until } from './chrome.mjs';
+import { START_MS, sleep, started, until } from './chrome.mjs';
 
 /** The Firefox to run: FIREFOX, or the usual names. */
 export function firefoxPath() {
@@ -42,7 +42,8 @@ export class Firefox {
         process.once('exit', () => f.proc.kill()); // (also when this script fails)
         f.log = '';
         f.proc.stderr.on('data', (d) => { f.log = (f.log + d).slice(-20000); });
-        const address = await until('Firefox to start', () => /WebDriver BiDi listening on (ws:\/\/\S+)/.exec(f.log)?.[1], 60000);
+        const listening = until('Firefox to start', () => f.proc.exitCode !== null || /WebDriver BiDi listening on (ws:\/\/\S+)/.exec(f.log)?.[1], { ms: START_MS });
+        const address = await started('Firefox', f.exited, listening).catch((e) => { throw new Error(`${e.message}\n${f.log.trim().split('\n').slice(-5).join('\n')}`); });
         f.seq = 0;
         f.waiting = new Map();
         f.listeners = new Set();

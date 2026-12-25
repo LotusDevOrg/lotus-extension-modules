@@ -2,9 +2,16 @@
   "found": [
     {
       "kind": "post",
-      "key": "twitter/example_user/1870000000000000005",
-      "place": "append",
-      "anchor": "div[role=\"group\"]"
+      "profile": "example_user",
+      "post": "1870000000000000005",
+      "claimed": [
+        "profile"
+      ],
+      "author": "read_from_page",
+      "button": {
+        "place": "append",
+        "anchor": "div[role=\"group\"]"
+      }
     }
   ]
 }

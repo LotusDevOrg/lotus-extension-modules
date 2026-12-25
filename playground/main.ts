@@ -3,14 +3,18 @@
 // where each button would go. No wallet, no network, no signing: the page
 // runs no script of its own (sandboxed frame) and loads nothing (the
 // playground's Content-Security-Policy, which the frame inherits).
-import type { Found, SiteModule } from 'lotus-site-sdk';
-import { MODULES } from '../src/modules';
-import { checkIncremental, checkModule, checkScan, keyOf, networkNotice } from '../harness/check';
+import type { SiteModule } from 'lotus-site-sdk';
+import { checkIncremental, checkModule, expectedOf, itemsOf, keyOf, scanPage, type ExpectedItem, type Item } from '../harness/check';
 import { cssEscape } from '../harness/css-escape';
+import { newNetworkNotice } from '../harness/networks.mjs';
+import { mark } from './mark';
 
 interface Expected {
-    found: Array<{ kind: string; key: string; place: string; anchor?: string }>;
+    found: ExpectedItem[];
 }
+
+/** src/modules/index.ts, built by scripts/module-script.mjs: the script before this one. */
+const MODULES = (globalThis as unknown as { __LOTUS_MODULES__: readonly SiteModule[] }).__LOTUS_MODULES__;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 /** Every saved page of test/fixtures, by "<module id>/<file>.html", with its .expected.json (scripts/build-playground.mjs). */
@@ -62,20 +66,8 @@ function note(text: string, cls: 'bad' | 'good' | 'info'): void {
     notes.append(el('li', text, cls));
 }
 
-/** The playground's mark for one item, where the extension would put its button. */
-function mark(doc: Document, f: Found, n: number): HTMLElement {
-    const m = doc.createElement('span');
-    m.setAttribute('data-lotus-playground', String(n));
-    m.textContent = `▲▼ ${n}`;
-    m.title = `${f.kind} ${keyOf(f)} (${f.place})`;
-    m.style.cssText =
-        'all:initial;display:inline-block;margin:0 4px;padding:1px 6px;border:2px solid #111;border-radius:10px;background:#ffd400;color:#111;font:bold 12px/16px system-ui,sans-serif;vertical-align:middle;';
-    if (f.place === 'append') f.anchor.append(m);
-    else if (f.place === 'prepend') f.anchor.prepend(m);
-    else f.anchor.after(m);
-    (f.container as HTMLElement).style.outline = '2px dashed #d08000';
-    return m;
-}
+/** Where the author of an item comes from (harness/check.ts, Item.author). */
+const AUTHOR = { none: '', read_from_page: "the author's own link", as_written: 'only as the link writes it' };
 
 function run(): void {
     results.replaceChildren();
@@ -96,30 +88,33 @@ function run(): void {
         return;
     }
     for (const p of checkModule(mod)) note(`module: ${p}`, 'bad');
-    const notice = networkNotice(mod);
-    if (notice) note(notice, 'info');
-    let found: Found[] = [];
+    let found: Item[];
+    let problems: string[];
     try {
-        found = mod.scan(doc, url);
+        const scanned = scanPage(mod, doc, url);
+        ({ items: found, problems } = itemsOf(mod, scanned, doc, url));
+        problems.push(...checkIncremental(mod, doc, url, scanned));
     } catch (e) {
         note(`scan threw: ${(e as Error).message}`, 'bad');
         return;
     }
-    const problems = [...checkScan(mod, found, doc), ...checkIncremental(mod, doc, url, found)];
     for (const p of problems) note(p, 'bad');
     if (expected) {
-        const want = expected.found.map((w) => `${w.kind} ${w.key} ${w.place}`).join('\n');
-        const got = found.map((f) => `${f.kind} ${keyOf(f)} ${f.place}`).join('\n');
+        const lines = (list: readonly ExpectedItem[]) => list.map(({ button, ...item }) => JSON.stringify({ ...item, place: button.place })).join('\n');
+        const want = lines(expected.found);
+        const got = lines(expectedOf(found));
         if (want === got) note('Same items as the saved .expected.json.', 'good');
         else note(`Not the saved .expected.json:\nexpected\n${want || '(nothing)'}\nfound\n${got || '(nothing)'}`, 'bad');
     }
     if (!problems.length && !checkModule(mod).length) note('No rule broken.', 'good');
+    const notice = newNetworkNotice(mod.platform);
+    if (notice) note(`${notice}. The list shows the address of each link, not what a vote is on.`, 'info');
     count.textContent = `${found.length} item(s)`;
     found.forEach((f, i) => {
         const n = i + 1;
         const m = mark(doc, f, n);
         const tr = el('tr');
-        tr.append(el('td', String(n)), el('td', f.kind), el('td', keyOf(f), 'key'), el('td', f.place), el('td', f.label));
+        tr.append(el('td', String(n)), el('td', f.kind), el('td', keyOf(f), 'key'), el('td', f.place), el('td', f.target ? AUTHOR[f.author ?? 'none'] : (f.authorLink ?? '')));
         tr.tabIndex = 0;
         const show = () => {
             m.scrollIntoView({ block: 'center' });

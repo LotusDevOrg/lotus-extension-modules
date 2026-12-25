@@ -2,12 +2,13 @@
 // The parts of the developer extension: the bytes of a vote, the scores,
 // and the item a button stands on at the moment of a click.
 import { describe, expect, it, vi } from 'vitest';
-import { itemNow, linkFromIds, linkOnPage } from '../dev-extension/item';
+import { buttonModule } from '../dev-extension/adapter';
+import { itemNow, linkFromIds } from '../dev-extension/item';
 import { NETWORKS } from '../dev-extension/networks';
 import { PANEL_TAG, Panel } from '../dev-extension/panel';
 import { Scores, scoreText, viewOf, type Target } from '../dev-extension/scores';
 import { entityId, voteScript } from '../dev-extension/script';
-import type { Found, RankPlatform } from 'lotus-site-sdk';
+import { RANK_PLATFORMS, SDK_VERSION, type Found, type PageElement, type RankPlatform, type SiteModule } from 'lotus-site-sdk';
 import { twitter } from '../src/modules/twitter';
 
 const target = (platform: string, profile: string, post?: string) => ({ platform: platform as RankPlatform, profile, ...(post === undefined ? {} : { post }) }) as Target;
@@ -40,6 +41,7 @@ describe('voteScript', () => {
     });
 
     it('knows the networks the Lotus node has a number for, and no other', () => {
+        expect(Object.keys(NETWORKS)).toEqual([...RANK_PLATFORMS]);
         expect(Object.fromEntries(Object.entries(NETWORKS).map(([p, n]) => [p, n.number]))).toEqual({ twitter: 1, nostr: 2, telegram: 3, poker: 4, localbusiness: 5 });
     });
 });
@@ -109,6 +111,7 @@ describe('Scores', () => {
 });
 
 describe('the item a button stands on', () => {
+    const buttons = buttonModule(twitter, document, (text) => { throw new Error(text); });
     const post = (who: string, id: string) =>
         `<div data-testid="User-Name"><a href="/${who}">${who}</a><a href="/${who}/status/${id}"><time>1h</time></a></div><div data-testid="tweetText">text</div><div role="group"></div>`;
     const url = new URL('https://x.com/home');
@@ -122,9 +125,9 @@ describe('the item a button stands on', () => {
 
     it('the same item', () => {
         const { host } = page();
-        const now = itemNow(twitter, document, url, host, 'twitter/alice/111');
+        const now = itemNow(buttons, document, url, host, 'twitter/alice/111');
         expect(now.state).toBe('same');
-        expect(now.state === 'same' && linkOnPage(now.found, url).href).toBe('https://x.com/alice/status/111');
+        expect(now.state === 'same' && now.found).toMatchObject({ link: 'https://x.com/alice/status/111', author: 'read_from_page', open: false });
     });
 
     it('another post put into the same element: changed, with what is there now', () => {
@@ -132,86 +135,39 @@ describe('the item a button stands on', () => {
         const links = article.querySelectorAll('a');
         links[0].setAttribute('href', '/bob');
         links[1].setAttribute('href', '/bob/status/222');
-        const now = itemNow(twitter, document, url, host, 'twitter/alice/111');
+        const now = itemNow(buttons, document, url, host, 'twitter/alice/111');
         expect(now.state === 'changed' && now.found.target).toEqual({ platform: 'twitter', profile: 'bob', post: '222' });
     });
 
     it('nothing there any more, or the button taken out', () => {
         const { article, host } = page();
         article.querySelector('[data-testid="User-Name"]')!.remove();
-        expect(itemNow(twitter, document, url, host, 'twitter/alice/111').state).toBe('gone');
+        expect(itemNow(buttons, document, url, host, 'twitter/alice/111').state).toBe('gone');
         page();
-        expect(itemNow(twitter, document, url, document.createElement('span'), 'twitter/alice/111').state).toBe('gone');
+        expect(itemNow(buttons, document, url, document.createElement('span'), 'twitter/alice/111').state).toBe('gone');
     });
 
-    it('no link that holds the id: none is made up', () => {
-        const { article } = page();
-        const found = twitter.scan(document, url)[0];
-        article.querySelectorAll('a').forEach((a) => a.setAttribute('href', '/other'));
-        expect(linkOnPage(found, url).href).toBe('');
-    });
-
-    describe('its link: never the address of another item', () => {
-        /** `html` in one element; the button stands at `[data-at]`, or at the element itself. */
-        const of = (t: Target, html: string, address = 'https://example.com/') => {
-            document.body.innerHTML = `<article>${html}</article>`;
-            const el = document.querySelector('article')!;
-            return linkOnPage({ kind: 'post', target: t, anchor: el.querySelector('[data-at]') ?? el, place: 'after', container: el, label: '' } as Found, new URL(address));
+    it('a list without a box around each item: never the neighbour', () => {
+        const flat: SiteModule = {
+            sdk: SDK_VERSION, id: 'flat', label: 'Flat', platform: 'new:flat', origins: ['https://flat.example'], matches: ['https://flat.example/*'],
+            scan: (page) => page.querySelectorAll('main > a[href]').flatMap((link): Found[] => {
+                const container = link.closest('main');
+                return container ? [{ kind: 'post', link, anchor: link, place: 'after', container }] : [];
+            }),
         };
-        const a = (href: string, at = '') => `<a href="${href}" ${at}>x</a>`;
-        const post = (id: string) => target('example', 'example-blog', id);
-
-        it('the one that holds the profile and the post, wherever it stands', () => {
-            const right = 'https://example.com/example-blog/entry-555.html';
-            for (const html of [a('/other-blog/entry-555.html') + a('/example-blog/entry-555.html'), a('/example-blog/entry-555.html') + a('/other-blog/entry-555.html')]) expect(of(post('555'), html).href, html).toBe(right);
-            expect(of(post('42'), a('/other-blog/comments/42?p=2') + a('/example-blog/entry-42.html')).href).toBe('https://example.com/example-blog/entry-42.html');
-            expect(of(post('42'), a('https://example-blog.example.com/entry-42.html')).href).toBe('https://example-blog.example.com/entry-42.html');
-        });
-
-        it('only links of other items: none is shown, and it is said', () => {
-            for (const [id, html] of [['555', a('/other-blog/entry-555.html')], ['42', a('/other-blog/comments/42?p=2')], ['42', a('/example-blog/entry-421.html') + a('/example-blog')]] as const) {
-                const link = of(post(id), html);
-                expect(link.href, html).toBe('');
-                expect(link.note).toMatch(/^none shown: no link of this item holds both/);
-            }
-            // A name can be any word of an address: only a whole part of it counts.
-            expect(of(target('example', 'entry', '555'), a('/other-blog/entry-555.html')).href).toBe('');
-            expect(of(target('example', 'entry', '555'), a('/@entry/entry-555.html')).href).toBe('https://example.com/@entry/entry-555.html');
-        });
-
-        it('two that hold both ids: none is shown, and both are named', () => {
-            const link = of(post('42'), a('/example-blog/entry-42.html') + a('/example-blog/comments/42?p=2'));
-            expect(link.href).toBe('');
-            expect(link.note).toMatch(/^none shown: 2 links .*entry-42\.html .*comments\/42\?p=2/);
-        });
-
-        it('two that hold both: the one the button stands at, or the one the others go on from', () => {
-            expect(of(post('42'), a('/example-blog/comments/42') + a('/example-blog/entry-42.html', 'data-at')).href).toBe('https://example.com/example-blog/entry-42.html');
-            expect(of(target('twitter', 'alice', '111'), a('/alice/status/111/photo/1') + a('/alice/status/111') + a('/alice/status/111/analytics')).href).toBe('https://example.com/alice/status/111');
-        });
-
-        it('the link the button stands at holds the post only: shown, and said', () => {
-            const link = of(target('telegram', '-1001234567890', '41'), a('https://t.me/example_channel/41', 'data-at'));
-            expect(link.href).toBe('https://t.me/example_channel/41');
-            expect(link.note).toMatch(/does not hold the profile/);
-            // One that holds both comes first, wherever the button stands.
-            expect(of(post('555'), a('/other-blog/entry-555.html', 'data-at') + a('/example-blog/entry-555.html')).href).toBe('https://example.com/example-blog/entry-555.html');
-        });
-
-        it('the address of the page, when no link holds both and it does', () => {
-            expect(of(post('42'), a('/other-blog/entry-42.html'), 'https://example.com/example-blog/entry-42.html').href).toBe('https://example.com/example-blog/entry-42.html');
-            expect(of(post('42'), '', 'https://example.com/other-blog/entry-42.html').href).toBe('');
-        });
-
-        it('a profile: not the address of one of its posts', () => {
-            const profile = target('example', 'example-blog');
-            expect(of(profile, a('/example-blog/entry-7.html')).href).toBe('');
-            expect(of(profile, a('/example-blog/entry-7.html') + a('/example-blog/')).href).toBe('https://example.com/example-blog/');
-        });
-
-        it('a number is held whole, in an https address only', () => {
-            for (const other of ['/example-blog/entry-1234.html', '/example-blog/entry-9123.html', '/example-blog/a123', 'http://example.com/example-blog/123', 'javascript:x']) expect(of(post('123'), a(other)).href, other).toBe('');
-        });
+        const at = new URL('https://flat.example/');
+        document.body.innerHTML = '<main><a href="/a/1">1</a><i data-lotus-rank="1"></i><a href="/a/2">2</a><i data-lotus-rank="2"></i><a href="/a/3">3</a><i data-lotus-rank="3"></i></main>';
+        const mod = buttonModule(flat, document, () => {});
+        const [links, hosts] = [document.querySelectorAll('a'), document.querySelectorAll('i')];
+        const now = (n: number) => itemNow(mod, document, at, hosts[n - 1], `new:flat/https://flat.example/a/${n}`);
+        expect([1, 2, 3].map((n) => now(n).state)).toEqual(['same', 'same', 'same']);
+        // The second is no item any more: its button stands between two others.
+        links[1].removeAttribute('href');
+        expect(now(2)).toEqual({ state: 'gone' });
+        expect(now(3).state).toBe('same');
+        links[1].setAttribute('href', '/a/9');
+        const changed = now(2);
+        expect(changed.state === 'changed' && changed.found.link).toBe('https://flat.example/a/9');
     });
 
     it('the address the ids give', () => {
@@ -220,6 +176,83 @@ describe('the item a button stands on', () => {
         expect(linkFromIds(target('telegram', 'telegram', '442'))).toBe('');
         expect(linkFromIds(target('example', 'someone', '7'))).toBe('');
         expect(linkFromIds({ platform: 'entity', key: 'wd:Q243' })).toBe('https://www.wikidata.org/wiki/Q243');
+    });
+});
+
+describe('from a module to the buttons', () => {
+    const url = new URL('https://blog.example/home');
+    const demo = (platform: SiteModule['platform'], over: Partial<SiteModule> = {}): SiteModule => ({
+        sdk: SDK_VERSION, id: 'demo', label: 'Demo', platform, origins: ['https://blog.example'], matches: ['https://blog.example/*'],
+        scan: (page) => page.querySelectorAll('article').flatMap((el): Found[] => {
+            const link = el.querySelector('a[href]');
+            return link ? [{ kind: 'post', link, anchor: link, place: 'after', container: el }] : [];
+        }),
+        ...over,
+    });
+    const scan = (mod: SiteModule, html: string) => {
+        document.body.innerHTML = html;
+        const problems: string[] = [];
+        return { found: buttonModule(mod, document, (p) => problems.push(p)).scan(document, url), problems };
+    };
+
+    it('a network without a number: the button stands, its link is no target', () => {
+        const { found, problems } = scan(demo('new:example'), '<article><a href="/a/7">7</a></article>');
+        expect(problems).toEqual([]);
+        expect(found).toHaveLength(1);
+        expect(found[0]).toMatchObject({ open: true, link: 'https://blog.example/a/7', target: { platform: 'new:example', profile: 'https://blog.example/a/7' } });
+        expect(found[0].anchor).toBe(document.querySelector('a'));
+        expect(scan(demo('new:example'), '<article><a href="javascript:x">7</a></article>').found).toEqual([]);
+    });
+
+    it('a network without a number: the link the module points at, whatever other links the page has', () => {
+        const own = demo('new:example', { scan: (page) => page.querySelectorAll('article').flatMap((el): Found[] => {
+            const link = el.querySelector('a.own[href]');
+            return link ? [{ kind: 'post', link, anchor: link, place: 'after', container: el }] : [];
+        }) });
+        // (a link to another item, that only names this one's author in its query)
+        const other = '<a href="/other-blog/entry-42.html?ref=example-blog">other</a>';
+        const plain = scan(own, `<article>${other}<a class="own" href="/example-blog/entry-42.html">own</a></article>`);
+        expect(plain.problems).toEqual([]);
+        expect(plain.found.map((f) => f.link)).toEqual(['https://blog.example/example-blog/entry-42.html']);
+        // An address the extension does not take is said, with the address; the other link never stands in for it.
+        const encoded = scan(own, `<article>${other}<a class="own" href="/%E3%83%96/entry-42.html">own</a></article>`);
+        expect(encoded.found).toEqual([]);
+        expect(encoded.problems.join()).toMatch(/%E3%83%96\/entry-42\.html.*percent sign/);
+    });
+
+    it('scanItem: an item of the element it was asked about, or no button', () => {
+        document.body.innerHTML = '<main><article><a href="/a/7">7</a></article></main>';
+        const own = (container: string) => (el: PageElement): Found => ({ kind: 'post', link: el.querySelector('a')!, anchor: el.querySelector('a')!, place: 'after', container: el.closest(container)! });
+        const problems: string[] = [];
+        const one = (container: string) => buttonModule(demo('new:example', { itemSelector: 'article', scanItem: own(container) }), document, (p) => problems.push(p)).scanItem!(document.querySelector('article')!, url);
+        expect(one('article')).toMatchObject({ link: 'https://blog.example/a/7' });
+        expect(problems).toEqual([]);
+        expect(one('main')).toBeNull();
+        expect(problems).toEqual(['container is not in the element that scanItem was asked about']);
+    });
+
+    it('a network with a number: a link that is no item gives no button, and says so', () => {
+        const { found, problems } = scan(demo('twitter'), '<article><a href="https://x.com/i/status/7">7</a></article>');
+        expect(found).toEqual([]);
+        expect(problems[0]).toMatch(/not the address of an item of twitter/);
+    });
+
+    it('two posts in one container: told, as the checks do', () => {
+        const flat = demo('new:example', { scan: (page) => page.querySelectorAll('main > a[href]').flatMap((link): Found[] => {
+            const container = link.closest('main');
+            return container ? [{ kind: 'post', link, anchor: link, place: 'after', container }] : [];
+        }) });
+        const { found, problems } = scan(flat, '<main><a href="/a/1">1</a><a href="/a/2">2</a></main>');
+        expect(found).toHaveLength(2);
+        expect(problems.join()).toMatch(/\/a\/2: its container also holds .*\/a\/1, another post/);
+    });
+
+    it('a broken item and a scan that fails are told, not thrown', () => {
+        const outside = scan(demo('new:example', { scan: (page) => [{ kind: 'post', link: page.querySelector('a[href]')!, anchor: page.querySelector('i')!, place: 'after', container: page.querySelector('article')! }] }), '<article><a href="/a/7">7</a></article><i></i>');
+        expect(outside).toEqual({ found: [], problems: ['anchor is not inside container'] });
+        const text = scan(demo('new:example', { scan: (page) => [...page.querySelectorAll('[title="x"]')].map(() => null as never) }), '');
+        expect(text.found).toEqual([]);
+        expect(text.problems[0]).toMatch(/^scan failed: the selector/);
     });
 });
 

@@ -2,9 +2,12 @@
   "found": [
     {
       "kind": "entity",
-      "key": "entity/wd:Q243",
-      "place": "append",
-      "anchor": "h1#firstHeading"
+      "profile": "wd:Q243",
+      "claimed": [],
+      "button": {
+        "place": "append",
+        "anchor": "h1#firstHeading"
+      }
     }
   ]
 }

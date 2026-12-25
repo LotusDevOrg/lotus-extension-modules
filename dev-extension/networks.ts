@@ -4,10 +4,8 @@
 // tried for a network that is not in this list: its buttons show, and the
 // panel says that no vote can be written for it yet.
 //
-// TEMPORARY: today the module itself says what a vote is on (Found.target).
-// Once the extension reads that from the item's own link (docs/first-module.md,
-// "the interface will change once"), this table, linkFromIds (item.ts) and
-// the plain vote of script.ts go away.
+// STOPGAP, like harness/resolve.ts: in the extension the definition of the
+// network says this. Do not add a network here.
 
 export interface Network {
     /** The byte a vote carries (Format A, third push). */

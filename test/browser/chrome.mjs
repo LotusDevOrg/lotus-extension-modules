@@ -21,15 +21,38 @@ export function chromePath() {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Wait until `f` gives something, or fail after `ms`. */
-export async function until(what, f, ms = 15000) {
-    const end = Date.now() + ms;
+/**
+ * The two limits, both far above what a busy machine needs: they only end a
+ * wait for something that never comes. A test waits for the thing itself and
+ * goes on as soon as it is there.
+ */
+export const START_MS = 300_000; // the browser itself
+export const STEP_MS = 180_000; // one step of a test
+const NOTE_MS = 30_000;
+
+/** Wait until `f` gives something, or fail after `ms`. `steps`: what has happened so far, for the message, one line each. */
+export async function until(what, f, { ms = STEP_MS, steps } = {}) {
+    const start = Date.now();
+    let note = start + NOTE_MS;
+    const since = () => `${Math.round((Date.now() - start) / 1000)} s`;
     for (;;) {
         const v = await f();
         if (v) return v;
-        if (Date.now() > end) throw new Error(`timeout: ${what}`);
+        if (Date.now() - start > ms) throw new Error(`not seen in ${since()}: ${what}${steps ? `\n${await steps()}` : ''}`);
+        if (Date.now() > note) {
+            console.log(`      waiting for ${what}, ${since()}`);
+            note += NOTE_MS;
+        }
         await sleep(100);
     }
+}
+
+/** What the start of a browser gives, or an error when the browser stops, or does not start. */
+export function started(name, exited, start) {
+    let timer;
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`${name} did not start in ${START_MS / 1000} s`)), START_MS); });
+    const gone = exited.then((code) => { throw new Error(`${name} stopped while it was starting (exit ${code})`); });
+    return Promise.race([start, gone, late]).finally(() => clearTimeout(timer));
 }
 
 export class Chrome {
@@ -55,7 +78,7 @@ export class Chrome {
             for (const p of parts) c.receive(JSON.parse(p));
         });
         c.proc.stdio[3].on('error', () => {});
-        c.version = (await c.send('Browser.getVersion')).product.replace(/^.*\//, '');
+        c.version = (await started('Chrome', c.exited, c.send('Browser.getVersion'))).product.replace(/^.*\//, '');
         return c;
     }
 
@@ -129,7 +152,7 @@ class Page {
     async goto(url) {
         const r = await this.session.send('Page.navigate', { url });
         if (r.errorText) throw new Error(`${url}: ${r.errorText}`);
-        await until('page loaded', async () => (await this.eval('document.readyState')) === 'complete', 30000).catch(() => {});
+        await until('the page to be loaded', async () => (await this.eval('document.readyState')) === 'complete');
     }
 
     /** Evaluate in the page's own world. */
